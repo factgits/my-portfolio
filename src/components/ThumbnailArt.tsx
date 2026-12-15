@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { MotionProject } from '../data/portfolioData';
 
 interface ThumbnailArtProps {
@@ -5,26 +6,38 @@ interface ThumbnailArtProps {
 }
 
 export default function ThumbnailArt({ project }: ThumbnailArtProps) {
-  const { style, accentColor, secondaryColor, bgTone, title, brandName, thumbnailAspect } = project;
+  const { style, accentColor, secondaryColor, bgTone, title, brandName, thumbnailAspect, thumbnailUrl } = project;
   const isPortrait = thumbnailAspect === '3:4';
+  const [imgError, setImgError] = useState(false);
+
+  const showCustomImage = Boolean(thumbnailUrl && !imgError);
 
   return (
     <div
       className="relative w-full h-full overflow-hidden select-none"
       style={{ backgroundColor: bgTone }}
     >
-      {/* Radial ambient glow */}
-      <div
-        className="absolute inset-0 opacity-55 transition-opacity duration-300 group-hover:opacity-80"
-        style={{
-          background: isPortrait
-            ? `radial-gradient(circle at 50% 38%, ${accentColor}44 0%, ${secondaryColor}18 45%, transparent 78%)`
-            : `radial-gradient(circle at 68% 36%, ${accentColor}44 0%, ${secondaryColor}18 45%, transparent 78%)`,
-        }}
-      />
+      {showCustomImage ? (
+        <img
+          src={thumbnailUrl}
+          alt={title}
+          onError={() => setImgError(true)}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+      ) : (
+        <>
+          {/* Radial ambient glow */}
+          <div
+            className="absolute inset-0 opacity-55 transition-opacity duration-300 group-hover:opacity-80"
+            style={{
+              background: isPortrait
+                ? `radial-gradient(circle at 50% 38%, ${accentColor}44 0%, ${secondaryColor}18 45%, transparent 78%)`
+                : `radial-gradient(circle at 68% 36%, ${accentColor}44 0%, ${secondaryColor}18 45%, transparent 78%)`,
+            }}
+          />
 
-      {/* Bespoke Motion Style Artwork */}
-      {style === 'wireframe-3d' && (
+          {/* Bespoke Motion Style Artwork */}
+          {style === 'wireframe-3d' && (
         <svg
           viewBox="0 0 320 180"
           preserveAspectRatio="xMidYMid slice"
@@ -200,14 +213,17 @@ export default function ThumbnailArt({ project }: ThumbnailArtProps) {
           </g>
         </svg>
       )}
+        </>
+      )}
 
       {/* Subtle architectural frame lines */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
-
-      {/* Top-right duration in tabular numerals */}
-      <div className="absolute top-2.5 right-3 font-mono text-[11px] tabular-nums text-white/75">
-        {project.duration}
-      </div>
+      <div
+        className={
+          showCustomImage
+            ? 'absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent'
+            : 'absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15'
+        }
+      />
 
       {/* Bottom Title Lockup */}
       <div className="absolute bottom-3 left-3 right-3">

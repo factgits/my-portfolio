@@ -28,6 +28,19 @@
   scrollbar-width: none;
 }
 
+@keyframes arrow-bob {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.animate-arrow-bob {
+  animation: arrow-bob 1.25s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

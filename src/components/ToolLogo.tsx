@@ -226,6 +226,36 @@ export default function ToolLogo({ tool }: ToolLogoProps) {
     );
   }
 
+  if (key.includes('google flow') || key === 'flow') {
+    return (
+      <div
+        title={tool}
+        aria-label={tool}
+        className="w-9 h-9 rounded-lg bg-[#0F172A] border border-[#60A5FA]/45 flex items-center justify-center shrink-0"
+      >
+        <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+          <path
+            d="M4.5 14.5c2-4.5 5-6.5 7.5-2.5s5.5 2 7.5-2.5"
+            fill="none"
+            stroke="#4285F4"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M4.5 9.5c2 4.5 5 6.5 7.5 2.5s5.5-2 7.5 2.5"
+            fill="none"
+            stroke="#34A853"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeOpacity="0.85"
+          />
+          <circle cx="5.5" cy="14" r="1.6" fill="#FBBC05" />
+          <circle cx="18.5" cy="10" r="1.6" fill="#EA4335" />
+        </svg>
+      </div>
+    );
+  }
+
   return (
     <div
       title={tool}
