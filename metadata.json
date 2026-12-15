@@ -1,0 +1,6 @@
+{
+  "name": "REELFLIX — Motion Graphics Portfolio",
+  "description": "A streaming-style motion graphics portfolio showcasing brand campaigns, 3D animations, and title design reels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
