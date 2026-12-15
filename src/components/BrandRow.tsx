@@ -100,6 +100,9 @@ export default function BrandRow({ row, onSelectProject }: BrandRowProps) {
     });
   };
 
+  const brandAccentColor =
+    row.accentColor ?? row.projects[0]?.accentColor ?? '#E50914';
+
   return (
     <section
       aria-label={row.rowTitle}
@@ -107,9 +110,16 @@ export default function BrandRow({ row, onSelectProject }: BrandRowProps) {
     >
       {/* Row Header */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 mb-3 flex items-center gap-3 sm:gap-4 flex-wrap">
-        <h2 className="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
-          {row.rowTitle}
-        </h2>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            aria-hidden="true"
+            className="w-1 h-5 rounded-full shrink-0"
+            style={{ backgroundColor: brandAccentColor }}
+          />
+          <h2 className="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
+            {row.rowTitle}
+          </h2>
+        </div>
 
         {hasSubClients && (
           <div ref={dropdownRef} className="relative">

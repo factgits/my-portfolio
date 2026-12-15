@@ -63,34 +63,35 @@ export default function VideoProjectModal({
       role="dialog"
       aria-modal="true"
       aria-label={`${project.title} video player and case study`}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/85 backdrop-blur-sm overflow-y-auto p-0 sm:p-6 lg:p-10"
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
     >
-      <div
-        ref={modalBodyRef}
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-5xl bg-[#18181B] sm:rounded-xl border border-white/10 shadow-2xl my-auto"
-      >
-        {/* Sticky Top-Right Close Button */}
-        <div className="sticky top-0 z-30 h-0 flex justify-end pointer-events-none">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close video modal"
-            className="pointer-events-auto mt-3.5 mr-3.5 w-10 h-10 rounded-full bg-black/80 hover:bg-black text-white border border-white/20 shadow-lg backdrop-blur-sm flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Clean HTML5 Video Player Stage (16:9 or 9:16) */}
+      <div className="min-h-full w-full flex items-center justify-center px-3 py-6 sm:p-6 lg:p-10">
         <div
-          className={
-            isVerticalVideo
-              ? 'w-full bg-[#09090B] sm:rounded-t-xl overflow-hidden flex flex-col items-center justify-center pt-5 pb-4 sm:pt-7 sm:pb-5 px-4 border-b border-white/10'
-              : 'w-full bg-black sm:rounded-t-xl overflow-hidden flex flex-col items-center'
-          }
+          ref={modalBodyRef}
+          onClick={(e) => e.stopPropagation()}
+          className="relative w-full max-w-5xl bg-[#18181B] rounded-xl border border-white/10 shadow-2xl"
         >
+          {/* Sticky Top-Right Close Button */}
+          <div className="sticky top-0 z-30 h-0 flex justify-end pointer-events-none">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close video modal"
+              className="pointer-events-auto mt-3.5 mr-3.5 w-10 h-10 rounded-full bg-black/80 hover:bg-black text-white border border-white/20 shadow-lg backdrop-blur-sm flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Clean HTML5 Video Player Stage (16:9 or 9:16) */}
+          <div
+            className={
+              isVerticalVideo
+                ? 'w-full bg-[#09090B] rounded-t-xl overflow-hidden flex flex-col items-center justify-center pt-5 pb-4 sm:pt-7 sm:pb-5 px-4 border-b border-white/10'
+                : 'w-full bg-black rounded-t-xl overflow-hidden flex flex-col items-center'
+            }
+          >
           <div
             className={`relative bg-black overflow-hidden ${
               isVerticalVideo
@@ -131,15 +132,15 @@ export default function VideoProjectModal({
                 descriptionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
               aria-label="Scroll for description"
-              className={`mt-3.5 inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium tracking-wide text-zinc-300 hover:text-white transition-all duration-300 cursor-pointer ${
+              className={`mt-4 inline-flex items-center gap-2.5 py-1.5 px-3 text-sm sm:text-base font-semibold tracking-wide text-white hover:text-zinc-200 transition-all duration-300 cursor-pointer ${
                 showScrollHint
                   ? 'opacity-100 translate-y-0'
                   : 'opacity-0 translate-y-1 pointer-events-none'
               }`}
             >
-              <ArrowDown className="w-3.5 h-3.5 text-white animate-arrow-bob" aria-hidden="true" />
+              <ArrowDown className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#E50914] animate-arrow-bob" aria-hidden="true" />
               <span>Scroll for Description</span>
-              <ArrowDown className="w-3.5 h-3.5 text-white animate-arrow-bob" aria-hidden="true" />
+              <ArrowDown className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#E50914] animate-arrow-bob" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -206,5 +207,6 @@ export default function VideoProjectModal({
         </div>
       </div>
     </div>
+  </div>
   );
 }

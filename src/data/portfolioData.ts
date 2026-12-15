@@ -55,6 +55,7 @@ export interface BrandRowData {
   brandName: string;
   rowTitle: string;
   rowSubtitle: string;
+  accentColor?: string;
   thumbnailAspect?: '16:9' | '3:4';
   subClients?: string[];
   projects: MotionProject[];
@@ -66,6 +67,7 @@ export const PORTFOLIO_BRANDS: BrandRowData[] = [
     brandName: 'Dermatix',
     rowTitle: 'Dermatix',
     rowSubtitle: '',
+    accentColor: '#10B981',
     thumbnailAspect: '3:4',
     projects: [
       {
@@ -262,6 +264,7 @@ export const PORTFOLIO_BRANDS: BrandRowData[] = [
     brandName: 'The Longest Wait',
     rowTitle: 'The Longest Wait',
     rowSubtitle: '',
+    accentColor: '#EF4444',
     thumbnailAspect: '3:4',
     projects: [
       {
@@ -454,6 +457,7 @@ export const PORTFOLIO_BRANDS: BrandRowData[] = [
     brandName: 'Ovaltine',
     rowTitle: 'Ovaltine',
     rowSubtitle: '',
+    accentColor: '#F97316',
     projects: [
       {
         id: 'ovaltine-malt-energy-tvc',
@@ -598,6 +602,7 @@ export const PORTFOLIO_BRANDS: BrandRowData[] = [
     brandName: 'Marugame Udon',
     rowTitle: 'Marugame Udon',
     rowSubtitle: '',
+    accentColor: '#F59E0B',
     thumbnailAspect: '3:4',
     projects: [
       {
@@ -751,6 +756,7 @@ export const PORTFOLIO_BRANDS: BrandRowData[] = [
     brandName: 'iQOO',
     rowTitle: 'iQOO',
     rowSubtitle: '',
+    accentColor: '#FACC15',
     thumbnailAspect: '3:4',
     projects: [
       {
@@ -904,6 +910,7 @@ export const PORTFOLIO_BRANDS: BrandRowData[] = [
     brandName: 'BPJS Ketenagakerjaan',
     rowTitle: 'BPJS Ketenagakerjaan',
     rowSubtitle: '',
+    accentColor: '#22C55E',
     thumbnailAspect: '3:4',
     projects: [
       {
@@ -1057,6 +1064,7 @@ export const PORTFOLIO_BRANDS: BrandRowData[] = [
     brandName: 'BSI',
     rowTitle: 'BSI',
     rowSubtitle: '',
+    accentColor: '#14B8A6',
     projects: [
       {
         id: 'bsi-byond-launch',
@@ -1204,6 +1212,7 @@ export const FREELANCE_BRANDS: BrandRowData[] = [
     brandName: 'Ogilvy Agency',
     rowTitle: 'Ogilvy Agency',
     rowSubtitle: '',
+    accentColor: '#E50914',
     subClients: ['Taro', 'Supermi', 'SUN'],
     projects: [
       {
@@ -1393,6 +1402,7 @@ export const FREELANCE_BRANDS: BrandRowData[] = [
     brandName: 'BTN (Bank Tabungan Negara)',
     rowTitle: 'BTN (Bank Tabungan Negara)',
     rowSubtitle: '',
+    accentColor: '#38BDF8',
     projects: [
       {
         id: 'btn-mobile-launch',
@@ -1488,6 +1498,7 @@ export const FREELANCE_BRANDS: BrandRowData[] = [
     brandName: 'Wonderful Indonesia',
     rowTitle: 'Wonderful Indonesia',
     rowSubtitle: '',
+    accentColor: '#EC4899',
     projects: [
       {
         id: 'wi-archipelago-titles',
@@ -1587,3 +1598,16 @@ export const ALL_PROJECTS: MotionProject[] = [
 
 export const FEATURED_PROJECT: MotionProject =
   ALL_PROJECTS.find((p) => p.featured) || ALL_PROJECTS[0];
+
+const NOTABLE_IDS = [
+  'dermatix-ultra-barrier',
+  'ogilvy-taro-crunch',
+  'tlw-main-teaser',
+  'ogilvy-supermi-sizzle',
+  'iqoo-flagship-chipset',
+  'btn-mobile-launch',
+];
+
+export const NOTABLE_WORKS: MotionProject[] = NOTABLE_IDS.map((id) =>
+  ALL_PROJECTS.find((p) => p.id === id)
+).filter((p): p is MotionProject => Boolean(p));

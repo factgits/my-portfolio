@@ -4,10 +4,12 @@ import {
   FEATURED_PROJECT,
   FREELANCE_BRANDS,
   MotionProject,
+  NOTABLE_WORKS,
   PORTFOLIO_BRANDS,
 } from './data/portfolioData';
 import TopNav, { NavSection } from './components/TopNav';
 import HeroBillboard from './components/HeroBillboard';
+import NotableWorksCarousel from './components/NotableWorksCarousel';
 import BrandRow from './components/BrandRow';
 import BrandFilterDropdown from './components/BrandFilterDropdown';
 import VideoProjectModal from './components/VideoProjectModal';
@@ -98,12 +100,20 @@ export default function App() {
           </section>
         )}
 
+        {/* Notable Works Showcase Carousel (Mixed 9:16 & 16:9) */}
+        {showHero && (
+          <div className="mt-2 md:-mt-8 relative z-20">
+            <NotableWorksCarousel
+              projects={NOTABLE_WORKS}
+              onSelectProject={(proj) => setActiveProject(proj)}
+            />
+          </div>
+        )}
+
         {/* Prominent Brand Filter Dropdown */}
         <section
           aria-label="Filter by brand"
-          className={`max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative z-30 ${
-            showHero ? 'mt-3 md:-mt-7 mb-5' : 'mt-5 mb-5'
-          }`}
+          className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative z-30 mt-3 mb-5"
         >
           <BrandFilterDropdown
             brands={activeSourceBrands}
