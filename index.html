@@ -29,6 +29,8 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Mux Player Web Component -->
+    <script src="https://cdn.jsdelivr.net/npm/@mux/mux-player" defer></script>
     <script>
       tailwind.config = {
         darkMode: 'class',
@@ -2147,7 +2149,8 @@
           accentColor: '#10B981', secondaryColor: '#34D399', bgTone: '#0A1512',
           thumbnailAspect: '16:9', videoAspect: '16:9',
           gifUrl: 'https://pub-8e2d170bf11a43538877fbdb341720c9.r2.dev/GIF/AsaXAI.gif',
-          videoUrl: 'https://pub-8e2d170bf11a43538877fbdb341720c9.r2.dev/Portofolio%20Videos/AsaX-AI-ios.mp4',
+          muxPlaybackId: 'zqOe5N01yCa9JZBs00nM2LeKs3SzCH9foRjg1UCz014TEg',
+          fallbackVideoUrl: 'https://pub-8e2d170bf11a43538877fbdb341720c9.r2.dev/Portofolio%20Videos/AsaX-AI-ios.mp4',
           story: 'AsaX AI is an AI-powered health recommendation app that Asa Ren is preparing to launch. The company needed a launch video that shows how smart the app is, walking viewers through its features and how it turns their health information into personalised recommendations.',
           challenge: 'The video relies on complex UI animation, with many interface elements that had to move in sequence and stay readable. It also features a 3D phone mockup, so the screen animation had to stay locked to the device as it rotated and the camera moved.',
           tools: ['After Effects', 'Premiere Pro', 'Illustrator', 'Photoshop', 'Figma'],
@@ -4767,12 +4770,23 @@
           const [isPlaying, setIsPlaying] = useState(true);
           const [progress, setProgress] = useState(0);
           const [speed, setSpeed] = useState(1);
+          const [muxError, setMuxError] = useState(false);
+          const muxRef = useRef(null);
 
           useEffect(() => {
             setIsPlaying(true);
             setProgress(0);
             setSpeed(1);
+            setMuxError(false);
           }, [project]);
+
+          useEffect(() => {
+            const el = muxRef.current;
+            if (!el) return;
+            const handleMuxError = () => setMuxError(true);
+            el.addEventListener('error', handleMuxError);
+            return () => el.removeEventListener('error', handleMuxError);
+          }, [project, muxError]);
 
           useEffect(() => {
             if (!project) return;
@@ -4918,8 +4932,20 @@
                             : 'w-full aspect-video'
                         }`,
                       },
-                      project.videoUrl
-                        ? h('video', { key: project.id, src: project.videoUrl, poster: project.thumbnailUrl, controls: true, playsInline: true, className: 'w-full h-full object-contain' })
+                      project.muxPlaybackId && !muxError
+                        ? h('mux-player', {
+                            key: project.id,
+                            ref: muxRef,
+                            'playback-id': project.muxPlaybackId,
+                            poster: project.thumbnailUrl || `https://image.mux.com/${project.muxPlaybackId}/thumbnail.webp`,
+                            'stream-type': 'on-demand',
+                            'accent-color': project.accentColor || '#10B981',
+                            'metadata-video-title': project.title,
+                            playsinline: '',
+                            style: { width: '100%', height: '100%', display: 'block', '--media-object-fit': 'contain' },
+                          })
+                        : (project.videoUrl || project.fallbackVideoUrl)
+                        ? h('video', { key: project.id, src: project.videoUrl || project.fallbackVideoUrl, poster: project.thumbnailUrl, controls: true, playsInline: true, className: 'w-full h-full object-contain' })
                         : h(MotionCanvas, {
                         project,
                         isPlaying,
