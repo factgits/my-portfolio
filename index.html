@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Safir Aksel Wandowo - Creative Portofolio</title>
+    <meta name="claude:search" content="A dark, streaming-style creative portfolio for Safir Aksel Wandowo, a motion designer and video editor. Visitors switch between Home, CV and Freelance pages and browse project rows.">
     <meta
       name="description"
       content="Motion designer and video editor based in Yogyakarta, Indonesia."
@@ -27,7 +28,7 @@
     />
 
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
       tailwind.config = {
         darkMode: 'class',
@@ -317,11 +318,9 @@
       }
       /* Mobile and tablet hero: background photo, text anchored bottom left */
       @media (max-width:1023.98px){
-        /* Placeholder: swap the gradient for url('your-photo.jpg') */
-        #root .hero{--hero-photo:linear-gradient(160deg,#4a4f66,#23253a 45%,#3b2a44);
+        #root .hero{
           display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;padding:96px 0 32px;
-          background:linear-gradient(to top,#000 4%,rgb(0 0 0/.75) 38%,transparent 75%),var(--hero-photo) center top/cover no-repeat}
-        #root .hero::before{content:"Background photo";position:absolute;top:30%;left:0;right:0;text-align:center;font-size:.875rem;color:rgb(255 255 255/.55)}
+          }
         #root .hero .profile-photo{display:none}
         #root .hero .grid{width:100%;margin:0;padding:0 24px}
         #root .hero .grid>div:first-child{padding:0;text-align:left;box-shadow:none}
@@ -334,6 +333,16 @@
       @media (min-width:640px) and (max-width:1023.98px){
         #root .hero{padding-bottom:56px}
         #root .hero .grid{max-width:none;padding:0 48px}
+      }
+      /* Mobile/tablet pop-up: video stays put, details slide up over it */
+      @media (max-width:1023.98px){
+        #root .modal-shell{height:92vh;height:92dvh}
+        #root .reel-scroll{display:block;position:relative;min-height:0;overscroll-behavior:contain}
+        #root .reel-stage{position:sticky;top:0;z-index:0;height:calc(100% - 104px);border:0}
+        #root .reel-stage>div:first-child{min-height:0}
+        #root .reel-stage .night.aspect-\[9\/16\]{height:100%;width:auto;max-width:100%}
+        #root .reel-info{position:relative;z-index:10;min-height:100%;background:#141418;border-top:1px solid rgb(255 255 255/.18);border-radius:24px 24px 0 0;box-shadow:0 -18px 40px rgb(0 0 0/.65)}
+        #root .reel-info::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgb(255 255 255/.3)}
       }
     </style>
   </head>
@@ -4807,15 +4816,16 @@
               h(
                 'div',
                 {
+                  key: project.id, // a new project starts at the top
                   className:
-                    'grid grid-cols-1 lg:grid-cols-12 overflow-y-auto dossier-scroll flex-1',
+                    'reel-scroll grid grid-cols-1 lg:grid-cols-12 overflow-y-auto dossier-scroll flex-1',
                 },
                 // Left Screening Monitor
                 h(
                   'div',
                   {
                     className:
-                      'lg:col-span-6 bg-celluloid border-b lg:border-b-0 lg:border-r border-parchment/20 p-4 sm:p-6 flex flex-col justify-between drafting-grid',
+                      'reel-stage lg:col-span-6 bg-celluloid border-b lg:border-b-0 lg:border-r border-parchment/20 p-4 sm:p-6 flex flex-col justify-between drafting-grid',
                   },
                   h(
                     'div',
@@ -4929,7 +4939,7 @@
                 // Right Production Dossier (100% Verbatim Copy)
                 h(
                   'div',
-                  { className: 'lg:col-span-6 p-5 sm:p-8 space-y-6' },
+                  { className: 'reel-info lg:col-span-6 p-5 sm:p-8 space-y-6' },
                   h(
                     'div',
                     null,
