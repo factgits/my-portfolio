@@ -3,17 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Safir Aksel Wandowo — Motion Graphics Portfolio</title>
+    <title>Safir Aksel Wandowo - Creative Portofolio</title>
     <meta
       name="description"
-      content="A streaming-style motion graphics portfolio showcasing brand campaigns, 3D animations, and title design reels."
+      content="Motion designer and video editor based in Yogyakarta, Indonesia."
     />
-    <meta property="og:title" content="Safir Aksel Wandowo — Motion Graphics Portfolio" />
+    <meta property="og:title" content="Safir Aksel Wandowo - Creative Portofolio" />
     <meta
       property="og:description"
-      content="A streaming-style motion graphics portfolio showcasing brand campaigns, 3D animations, and title design reels."
+      content="Motion designer and video editor based in Yogyakarta, Indonesia."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://safiraksel.vercel.app/" />
+    <meta property="og:image" content="https://pub-8e2d170bf11a43538877fbdb341720c9.r2.dev/thumbnail.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Editorial, Constructivist & Monospace Typography -->
@@ -312,6 +314,26 @@
         #root .hero .grid>div:first-child>div:first-child,#root .hero .grid>div:first-child>div:last-child{border-color:transparent}
         #root .hero .role-pills{justify-content:flex-start}
         .hero h1{font-size:clamp(3rem,6vw,6rem)!important}
+      }
+      /* Mobile and tablet hero: background photo, text anchored bottom left */
+      @media (max-width:1023.98px){
+        /* Placeholder: swap the gradient for url('your-photo.jpg') */
+        #root .hero{--hero-photo:linear-gradient(160deg,#4a4f66,#23253a 45%,#3b2a44);
+          display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;padding:96px 0 32px;
+          background:linear-gradient(to top,#000 4%,rgb(0 0 0/.75) 38%,transparent 75%),var(--hero-photo) center top/cover no-repeat}
+        #root .hero::before{content:"Background photo";position:absolute;top:30%;left:0;right:0;text-align:center;font-size:.875rem;color:rgb(255 255 255/.55)}
+        #root .hero .profile-photo{display:none}
+        #root .hero .grid{width:100%;margin:0;padding:0 24px}
+        #root .hero .grid>div:first-child{padding:0;text-align:left;box-shadow:none}
+        #root .hero .grid>div:first-child *{justify-content:flex-start;margin-left:0;margin-right:0}
+        #root .hero .grid>div:first-child>div{padding-top:0;padding-bottom:0;border:0}
+        #root .hero .grid>div:first-child>div:last-child{padding-top:24px}
+        #root .hero .role-pills{justify-content:flex-start;gap:10px}
+        #root .hero .role-pills>*{font-size:.95rem;padding:13px 20px}
+      }
+      @media (min-width:640px) and (max-width:1023.98px){
+        #root .hero{padding-bottom:56px}
+        #root .hero .grid{max-width:none;padding:0 48px}
       }
     </style>
   </head>
@@ -5349,7 +5371,7 @@
                     className:
                       'mt-5 text-base sm:text-lg text-ash max-w-xl leading-relaxed',
                   },
-                  'A streaming-style motion graphics portfolio showcasing brand campaigns, 3D animations, and title design reels.'
+                  'Motion designer and video editor based in Yogyakarta, Indonesia.'
                 ),
                 h(
                   'div',
@@ -5443,7 +5465,20 @@
 
           const handleSelectPage = (page) => {
             setActivePage(page);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            queueMicrotask(() => window.dispatchEvent(new Event('reveal:reset')));
+            // Replay the rise on every Home / CV / Freelance click
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              queueMicrotask(() => {
+                const main = document.querySelector('main');
+                if (main && main.animate) {
+                  main.animate(
+                    [{ opacity: 0, translate: '0 48px' }, { opacity: 1, translate: '0 0' }],
+                    { duration: 1100, easing: 'cubic-bezier(.22,1,.36,1)' }
+                  );
+                }
+              });
+            }
           };
 
           const handleNavigateToBrand = (targetPage, targetRowId, subClient) => {
@@ -5452,6 +5487,7 @@
               setSubClientRequest({ rowId: targetRowId, client: subClient, nonce: Date.now() });
             }
             setActivePage(targetPage);
+            if (targetPage !== activePage) queueMicrotask(() => window.dispatchEvent(new Event('reveal:reset')));
             setTimeout(() => {
               const targetEl = document.getElementById(
                 `brand-row-${targetRowId}`
@@ -5535,6 +5571,78 @@
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(h(App));
+      })();
+    </script>
+    <!-- Scroll reveal: elements fade in and rise slowly from below -->
+    <style>
+      [data-reveal="hidden"] { opacity: 0 !important; }
+      @media print { [data-reveal="hidden"] { opacity: 1 !important; } }
+    </style>
+    <script>
+      (function () {
+        // Tweak these to change the feel
+        const DURATION = 1100; // ms
+        const DISTANCE = 48;   // px travelled upward
+        const STAGGER = 110;   // ms between elements appearing together
+
+        const TARGETS = [
+          'main h1', 'main h2', 'main h3', 'main p',
+          '.hero .py-7 > *', '.hero .pt-6', '.hero-portrait',
+          '.zone-blue > .relative', '.brand-plaque',
+          '.hang > div', '.fl-hero .z-10 > *', '.fl-rule',
+          'main .space-y-8 > div', 'footer > div'
+        ].join(',');
+
+        if (!('IntersectionObserver' in window) || !Element.prototype.animate ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        let order = 0;
+        let lastY = window.scrollY;
+        let goingDown = false;
+        window.addEventListener('scroll', () => {
+          goingDown = window.scrollY > lastY;
+          lastY = window.scrollY;
+        }, { passive: true });
+
+        const enter = new IntersectionObserver((entries) => {
+          order = 0;
+          entries.forEach(({ target, isIntersecting }) => {
+            if (!isIntersecting) return;
+            enter.unobserve(target);
+            target.dataset.reveal = 'shown';
+            if (!goingDown) return; // scrolling up: just show it
+            target.animate(
+              [{ opacity: 0, translate: '0 ' + DISTANCE + 'px' }, { opacity: 1, translate: '0 0' }],
+              { duration: DURATION, delay: Math.min(order++, 6) * STAGGER,
+                easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }
+            );
+          });
+        }, { rootMargin: '0px 0px -30px 0px' });
+
+        function scan() {
+          document.querySelectorAll(TARGETS).forEach((el) => {
+            // skip anything already tracked, or inside an element that animates
+            if (el.dataset.reveal || el.parentElement.closest(TARGETS)) return;
+            // only content still below the screen waits to be revealed
+            if (el.getBoundingClientRect().top < window.innerHeight) {
+              el.dataset.reveal = 'shown';
+              return;
+            }
+            el.dataset.reveal = 'hidden';
+            enter.observe(el);
+          });
+        }
+
+        // Switching pages starts the scroll animations over
+        window.addEventListener('reveal:reset', () => {
+          enter.disconnect();
+          document.querySelectorAll('[data-reveal]').forEach((el) => el.removeAttribute('data-reveal'));
+          scan();
+        });
+
+        // React swaps pages in and out, so watch for new content
+        new MutationObserver(scan).observe(document.getElementById('root'), { childList: true, subtree: true });
+        scan();
       })();
     </script>
   </body>
