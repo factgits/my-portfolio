@@ -73,7 +73,6 @@
       html {
         background-color: var(--bg-celluloid);
         color: var(--ink-parchment);
-        scroll-behavior: smooth;
       }
 
       body {
@@ -199,7 +198,7 @@
     
       /* ===== Dark product-page: true black, soft light, large type ===== */
       :root{--c-celluloid:0 0 0;--c-darkroom:16 16 19;--c-plate:29 29 32;--c-parchment:245 245 247;--c-ash:161 161 170;--c-vermilion:214 132 255;--c-acid:120 180 255;--c-cobalt:90 120 255;--bg-celluloid:#000;--ink-parchment:#f5f5f7}
-      .film-grain,.sprocket-strip,.hero>[aria-hidden]{display:none!important}
+      .film-grain,.sprocket-strip,.hero>[aria-hidden]:not(.hero-portrait){display:none!important}
       .drafting-grid,.diag-hatch{background-image:none}
       #root [class*="shadow-["]{box-shadow:none}
       #root [class*="border-parchment"]{border-color:rgb(255 255 255/.08)}
@@ -315,10 +314,10 @@
       @media(min-width:1024px){
         .profile-photo{display:none}
         .hero-portrait{display:block;position:absolute;top:0;right:0;bottom:0;width:54%;z-index:0;pointer-events:none;
-          -webkit-mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to top,transparent 0,#000 16%);-webkit-mask-composite:source-in;
-          mask-image:linear-gradient(to right,transparent 0,#000 42%),linear-gradient(to top,transparent 0,#000 16%);mask-composite:intersect;
+          -webkit-mask-image:linear-gradient(to right,rgb(0 0 0/0) 0%,rgb(0 0 0/.02) 8%,rgb(0 0 0/.08) 16%,rgb(0 0 0/.2) 26%,rgb(0 0 0/.38) 36%,rgb(0 0 0/.58) 46%,rgb(0 0 0/.78) 58%,rgb(0 0 0/.92) 70%,#000 82%),linear-gradient(to top,rgb(0 0 0/0) 0%,rgb(0 0 0/.15) 6%,rgb(0 0 0/.45) 13%,rgb(0 0 0/.75) 20%,#000 28%);-webkit-mask-composite:source-in;
+          mask-image:linear-gradient(to right,rgb(0 0 0/0) 0%,rgb(0 0 0/.02) 8%,rgb(0 0 0/.08) 16%,rgb(0 0 0/.2) 26%,rgb(0 0 0/.38) 36%,rgb(0 0 0/.58) 46%,rgb(0 0 0/.78) 58%,rgb(0 0 0/.92) 70%,#000 82%),linear-gradient(to top,rgb(0 0 0/0) 0%,rgb(0 0 0/.15) 6%,rgb(0 0 0/.45) 13%,rgb(0 0 0/.75) 20%,#000 28%);mask-composite:intersect;
           background:radial-gradient(55% 60% at 62% 45%,rgb(150 110 255/.35),transparent 72%)}
-        .hero-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+        .hero-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transform:translateX(4%)}
         .hero-portrait svg{position:absolute;right:8%;bottom:0;height:88%;width:auto;color:rgb(255 255 255/.10)}
         .hero .grid{max-width:1440px}
         .hero .grid>div:first-child{padding-left:0;padding-right:0;text-align:left}
@@ -333,6 +332,10 @@
           display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;padding:96px 0 32px;
           }
         #root .hero .profile-photo{display:none}
+        #root .hero .hero-portrait{display:block;position:absolute;inset:0;width:100%;z-index:0;pointer-events:none}
+        #root .hero .hero-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+        #root .hero .hero-portrait svg{display:none}
+        #root .hero .hero-portrait::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgb(0 0 0/.15) 0%,rgb(0 0 0/.45) 40%,rgb(0 0 0/.92) 100%)}
         #root .hero .grid{width:100%;margin:0;padding:0 24px}
         #root .hero .grid>div:first-child{padding:0;text-align:left;box-shadow:none}
         #root .hero .grid>div:first-child *{justify-content:flex-start;margin-left:0;margin-right:0}
@@ -352,6 +355,17 @@
         #root .reel-stage{position:sticky;top:0;z-index:0;height:calc(100% - 104px);border:0}
         #root .reel-stage>div:first-child{min-height:0}
         #root .reel-stage .night.aspect-\[9\/16\]{height:100%;width:auto;max-width:100%}
+        /* phones only: 16:9 videos get a stage as tall as the video, no big black bars */
+        @media (max-width:639.98px){
+          #root .reel-stage.reel-wide{height:auto;padding:14px 12px 18px;justify-content:flex-start}
+          #root .reel-stage.reel-wide>div:first-child{flex:none;padding:0}
+        }
+        /* tablets (still on the stacked layout): fit the 16:9 video to the available height so it never gets cut off */
+        @media (min-width:640px) and (max-width:1023.98px){
+          #root .reel-stage.reel-wide{height:auto;min-height:calc(100% - 104px);justify-content:center}
+          #root .reel-stage.reel-wide>div:first-child{flex:none}
+          #root .reel-stage.reel-wide .night.aspect-video{width:min(100%,max(360px,calc((92vh - 260px)*16/9)));width:min(100%,max(360px,calc((92dvh - 260px)*16/9)))}
+        }
         #root .reel-info{position:relative;z-index:10;min-height:100%;background:#141418;border-top:1px solid rgb(255 255 255/.18);border-radius:24px 24px 0 0;box-shadow:0 -18px 40px rgb(0 0 0/.65)}
         #root .reel-info::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgb(255 255 255/.3)}
       }
@@ -3668,7 +3682,7 @@
            7. HERO EXHIBITION POSTER (ASYMMETRIC BAUHAUS + LIVE VIDEO MONITOR)
            ===================================================================== */
         // Put your photo's URL (or a data: URI) here to replace the placeholder
-        const PROFILE_PHOTO_URL = '';
+        const PROFILE_PHOTO_URL = 'https://pub-8e2d170bf11a43538877fbdb341720c9.r2.dev/Elements/Gemini_Generated_Image-8.jpeg';
 
         function ProfilePhoto() {
           return h(
@@ -3925,6 +3939,7 @@
             if (e.pointerType !== 'mouse') return;
             const el = trackRef.current;
             if (!el) return;
+            el.style.scrollSnapType = 'none';
             dragRef.current = {
               active: true,
               startX: e.clientX,
@@ -3945,6 +3960,7 @@
 
           const onPointerUp = (e) => {
             if (e.pointerType === 'mouse') {
+              if (dragRef.current.active && trackRef.current) trackRef.current.style.scrollSnapType = 'x mandatory';
               dragRef.current.active = false;
               setTimeout(() => {
                 dragRef.current.didDrag = false;
@@ -4084,9 +4100,20 @@
                     if (e.key === 'ArrowLeft') scrollToIndex(activeIndex - 1);
                   },
                   className:
-                    'flex items-center overflow-x-auto no-scrollbar py-5 sm:py-6 cursor-grab active:cursor-grabbing',
-                  style: { gap: `${gap}px` },
+                    'relative flex items-center overflow-x-auto no-scrollbar py-5 sm:py-6 cursor-grab active:cursor-grabbing',
+                  style: { gap: `${gap}px`, scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain' },
                 },
+                // invisible snap points at each card's centre: one swipe = one video card
+                layout.centers.map((c, i) =>
+                  h('div', {
+                    key: `snap-${i}`,
+                    'aria-hidden': 'true',
+                    style: {
+                      position: 'absolute', top: 0, bottom: 0, left: `${Math.round(c) - 1}px`, width: '2px',
+                      pointerEvents: 'none', scrollSnapAlign: 'center', scrollSnapStop: 'always',
+                    },
+                  })
+                ),
                 h('div', {
                   'aria-hidden': 'true',
                   className: 'shrink-0',
@@ -4877,7 +4904,7 @@
                   'div',
                   {
                     className:
-                      'reel-stage lg:col-span-6 bg-celluloid border-b lg:border-b-0 lg:border-r border-parchment/20 p-4 sm:p-6 flex flex-col justify-between drafting-grid',
+                      (isVertical ? '' : 'reel-wide ') + 'reel-stage lg:col-span-6 bg-celluloid border-b lg:border-b-0 lg:border-r border-parchment/20 p-4 sm:p-6 flex flex-col justify-between drafting-grid',
                   },
                   h(
                     'div',
@@ -5622,9 +5649,6 @@
   <style>
   html, body { overflow-anchor: none; }
   #root .hero { min-height: var(--hero-full, 100svh); }
-  @media (prefers-reduced-motion: no-preference) {
-    #root .hero .grid { transform: translate3d(0, calc(var(--p, 0) * 48px), 0) scale(calc(1 - var(--p, 0) * .08)); opacity: calc(1 - var(--p, 0) * .65); will-change: transform, opacity; }
-  }
   @media (min-width: 1024px) {
     #root .hero { display: flex; flex-direction: column; justify-content: center; }
     #root .hero .grid { width: 100%; }
@@ -5649,45 +5673,11 @@
       var top = hero.getBoundingClientRect().top + window.scrollY;
       root.style.setProperty('--hero-full', Math.max(0, window.innerHeight - top) + 'px');
     }
-    var queued = false;
-    function onScroll() {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(function () {
-        queued = false;
-        var grid = document.querySelector('.hero .grid');
-        if (grid) grid.style.setProperty('--p', Math.min(1, window.scrollY / window.innerHeight).toFixed(3));
-      });
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; size(); } else if (!touch) size(); });
-    window.addEventListener('load', function () { size(); onScroll(); });
+    window.addEventListener('load', size);
     requestAnimationFrame(size);
   })();
 </script>
-<style>
-  /* gentle snap between hero and Notable Works; fast scrolls can still pass */
-  @media (hover: hover) and (pointer: fine) {
-    html { scroll-snap-type: y proximity; }
-    #root .hero { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
-    #root [aria-label="Notable Works"] { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
-  }
-  /* touch devices: native scrolling, no snap, no hero parallax */
-  @media (hover: none), (pointer: coarse) {
-    html { scroll-behavior: auto; scroll-snap-type: none; }
-    #root .hero .grid { transform: none !important; opacity: 1 !important; will-change: auto; }
-  }
-</style>
-<script>
-  (function () {
-    function measure() {
-      var header = document.querySelector('header');
-      if (header) document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
-    }
-    window.addEventListener('load', measure);
-    window.addEventListener('resize', measure);
-    requestAnimationFrame(measure);
-  })();
-</script>
+
 </body>
 </html>
