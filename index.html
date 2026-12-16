@@ -5640,9 +5640,12 @@
 <script>
   (function () {
     var root = document.documentElement;
+    var touch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    var lastW = window.innerWidth;
     function size() {
       var hero = document.querySelector('.hero');
       if (!hero) return;
+      if (touch) { root.style.removeProperty('--hero-full'); return; }
       var top = hero.getBoundingClientRect().top + window.scrollY;
       root.style.setProperty('--hero-full', Math.max(0, window.innerHeight - top) + 'px');
     }
@@ -5657,16 +5660,23 @@
       });
     }
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', size);
+    window.addEventListener('resize', function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; size(); } else if (!touch) size(); });
     window.addEventListener('load', function () { size(); onScroll(); });
     requestAnimationFrame(size);
   })();
 </script>
 <style>
   /* gentle snap between hero and Notable Works; fast scrolls can still pass */
-  html { scroll-snap-type: y proximity; }
-  #root .hero { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
-  #root [aria-label="Notable Works"] { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
+  @media (hover: hover) and (pointer: fine) {
+    html { scroll-snap-type: y proximity; }
+    #root .hero { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
+    #root [aria-label="Notable Works"] { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
+  }
+  /* touch devices: native scrolling, no snap, no hero parallax */
+  @media (hover: none), (pointer: coarse) {
+    html { scroll-behavior: auto; scroll-snap-type: none; }
+    #root .hero .grid { transform: none !important; opacity: 1 !important; will-change: auto; }
+  }
 </style>
 <script>
   (function () {
