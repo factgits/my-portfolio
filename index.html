@@ -3855,19 +3855,21 @@
           };
 
           const isMobile = viewportWidth < 640;
-          const gap = isMobile ? 16 : 34;
+          const gap = isMobile ? 10 : 24;
+          const viewportHeight = window.innerHeight;
+          // big 16:9 card that still fits on screen and leaves the neighbours peeking in
+          const cardW = Math.round(Math.max(240, Math.min(
+            viewportWidth * (isMobile ? 0.74 : 0.56),
+            ((viewportHeight - 360) * 16) / 9
+          )));
+          const cardH = Math.round((cardW * 9) / 16);
+          const tallH = Math.round(Math.max(cardH, Math.min(viewportHeight - 360, isMobile ? 390 : 500)));
 
           const layout = useMemo(() => {
             const items = projects.map((p) => {
               const isVertical = p.videoAspect === '9:16';
-              if (isMobile) {
-                if (isVertical) return { width: 196, height: 348 };
-                const w = Math.min(316, Math.max(240, viewportWidth - 76));
-                return { width: w, height: Math.round((w * 9) / 16) };
-              }
-              if (isVertical) return { width: 222, height: 394 };
-              const w = Math.min(540, Math.max(360, Math.round(viewportWidth * 0.46)));
-              return { width: w, height: Math.round((w * 9) / 16) };
+              if (isVertical) return { width: Math.round((tallH * 9) / 16), height: tallH };
+              return { width: cardW, height: cardH };
             });
 
             const firstW = items[0]?.width ?? 220;
@@ -3889,7 +3891,7 @@
             });
 
             return { items, centers, leftSpacer, rightSpacer };
-          }, [projects, viewportWidth, isMobile, gap]);
+          }, [projects, viewportWidth, isMobile, gap, cardW, cardH, tallH]);
 
           const viewportCenter = scrollLeft + viewportWidth / 2;
 
@@ -3977,7 +3979,7 @@
           const canPrev = activeIndex > 0;
           const canNext = activeIndex < projects.length - 1;
           const activeProject = projects[activeIndex];
-          const falloff = isMobile ? 260 : 380;
+          const falloff = cardW + gap;
 
           return h(
             'section',
@@ -4066,7 +4068,7 @@
             // 3D Perspective Coverflow Track
             h(
               'div',
-              { className: 'relative max-w-[1440px] mx-auto' },
+              { className: 'relative w-full' },
               h(
                 'div',
                 {
@@ -4125,7 +4127,7 @@
                       className: 'shrink-0 flex items-center justify-center',
                       style: {
                         width: `${width}px`,
-                        height: `${isMobile ? 445 : 505}px`,
+                        height: `${tallH + 100}px`,
                         zIndex: Math.max(1, 30 - Math.round(normDist * 10)),
                       },
                     },
@@ -5617,5 +5619,65 @@
         scan();
       })();
     </script>
-  </body>
+  <style>
+  html, body { overflow-anchor: none; }
+  #root .hero { min-height: var(--hero-full, 100svh); }
+  @media (prefers-reduced-motion: no-preference) {
+    #root .hero .grid { transform: translate3d(0, calc(var(--p, 0) * 48px), 0) scale(calc(1 - var(--p, 0) * .08)); opacity: calc(1 - var(--p, 0) * .65); will-change: transform, opacity; }
+  }
+  @media (min-width: 1024px) {
+    #root .hero { display: flex; flex-direction: column; justify-content: center; }
+    #root .hero .grid { width: 100%; }
+  }
+  @keyframes heroUp { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    #root .hero .grid > div:first-child > div, #root .hero-portrait { animation: heroUp .9s cubic-bezier(.2,.7,.2,1) backwards; }
+    #root .hero .grid > div:first-child > div:nth-child(2) { animation-delay: .15s; }
+    #root .hero .grid > div:first-child > div:nth-child(3) { animation-delay: .3s; }
+    #root .hero-portrait { animation-delay: .25s; }
+  }
+</style>
+<script>
+  (function () {
+    var root = document.documentElement;
+    function size() {
+      var hero = document.querySelector('.hero');
+      if (!hero) return;
+      var top = hero.getBoundingClientRect().top + window.scrollY;
+      root.style.setProperty('--hero-full', Math.max(0, window.innerHeight - top) + 'px');
+    }
+    var queued = false;
+    function onScroll() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        var grid = document.querySelector('.hero .grid');
+        if (grid) grid.style.setProperty('--p', Math.min(1, window.scrollY / window.innerHeight).toFixed(3));
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', size);
+    window.addEventListener('load', function () { size(); onScroll(); });
+    requestAnimationFrame(size);
+  })();
+</script>
+<style>
+  /* gentle snap between hero and Notable Works; fast scrolls can still pass */
+  html { scroll-snap-type: y proximity; }
+  #root .hero { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
+  #root [aria-label="Notable Works"] { scroll-snap-align: start; scroll-margin-top: var(--header-h, 72px); }
+</style>
+<script>
+  (function () {
+    function measure() {
+      var header = document.querySelector('header');
+      if (header) document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+    }
+    window.addEventListener('load', measure);
+    window.addEventListener('resize', measure);
+    requestAnimationFrame(measure);
+  })();
+</script>
+</body>
 </html>
