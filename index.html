@@ -3654,7 +3654,10 @@
 
           // Trackpad / horizontal wheel: scroll-snap swallows small wheel deltas (the carousel snaps
           // straight back), so handle the swipe ourselves: one swipe gesture = one card.
-          const wheelStateRef = useRef({ acc: 0, lock: false, until: 0, quietTimer: null, accTimer: null });
+          const wheelStateRef = useRef({
+            acc: 0, lock: false, until: 0, lastAbs: 0, lastDir: 0, lastTime: 0, decay: 0,
+            targetIdx: 0, accTimer: null,
+          });
           const carouselRef = useRef({});
           carouselRef.current = { activeIndex, layout, viewportWidth, count: projects.length, glideTo };
 
@@ -3669,36 +3672,40 @@
               const dy = e.deltaY * k;
               if (!dx || Math.abs(dx) <= Math.abs(dy)) return; // vertical scroll: leave it to the page
               e.preventDefault();
-              // keep the lock until the trackpad inertia has fully died down
-              const release = () => {
-                // stay locked while the glide is still running or for a short cooldown after it starts
-                if (animRef.current !== null || performance.now() < w.until) {
-                  w.quietTimer = setTimeout(release, 140);
-                  return;
-                }
-                w.lock = false;
-                w.acc = 0;
-              };
-              clearTimeout(w.quietTimer);
-              w.quietTimer = setTimeout(release, 140);
+              const now = performance.now();
+              const abs = Math.abs(dx);
+              const dir = dx > 0 ? 1 : -1;
+
+              // After a card change, ignore the trackpad's inertia tail, but unlock as soon as a NEW swipe
+              // starts: a pause, a change of direction, or the speed rising again after it had been decaying.
+              if (w.lock) {
+                if (abs <= w.lastAbs) w.decay += 1;
+                const pause = now - w.lastTime > 260;
+                const turned = dir !== w.lastDir;
+                const reaccel = now > w.until && w.decay >= 2 && abs > w.lastAbs * 1.4 + 2;
+                if (pause || turned || reaccel) { w.lock = false; w.acc = 0; }
+              }
+              w.lastAbs = abs; w.lastDir = dir; w.lastTime = now;
               if (w.lock) return;
+
+              if (w.acc * dx < 0) w.acc = 0;
               w.acc += dx;
               clearTimeout(w.accTimer);
-              w.accTimer = setTimeout(() => { w.acc = 0; }, 200);
-              if (Math.abs(w.acc) < 40) return;
-              const dir = w.acc > 0 ? 1 : -1;
-              w.acc = 0;
+              w.accTimer = setTimeout(() => { w.acc = 0; }, 160);
+              if (Math.abs(w.acc) < 18) return;
+
               const c = carouselRef.current;
-              const target = Math.max(0, Math.min(c.count - 1, c.activeIndex + dir));
-              if (target === c.activeIndex) return;
-              w.lock = true;
-              w.until = performance.now() + 500;
+              // while a glide is still running, chain from the card it is heading to
+              const base = animRef.current !== null ? w.targetIdx : c.activeIndex;
+              const target = Math.max(0, Math.min(c.count - 1, base + dir));
+              w.acc = 0;
+              if (target === base) return;
+              w.lock = true; w.decay = 0; w.until = now + 160; w.targetIdx = target;
               c.glideTo(Math.max(0, (c.layout.centers[target] ?? 0) - c.viewportWidth / 2));
             };
             el.addEventListener('wheel', onWheel, { passive: false });
             return () => {
               el.removeEventListener('wheel', onWheel);
-              clearTimeout(w.quietTimer);
               clearTimeout(w.accTimer);
             };
           }, []);
