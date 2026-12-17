@@ -1851,7 +1851,7 @@
         function BrandLogo({ brand }) {
           const [failed, setFailed] = useState(false);
           if (failed) return brand.renderMark();
-          return h('img', { src: brand.logoSrc, alt: brand.name, className: 'w-full h-9 object-contain', onError: () => setFailed(true) });
+          return h('img', { src: brand.logoSrc, alt: brand.name, className: 'w-full h-full object-contain', onError: () => setFailed(true) });
         }
 
         const BRAND_LOGOS = [
@@ -4051,23 +4051,16 @@
                         ),
                       'aria-label': `Jump to ${brand.name} reels`,
                       className:
-                        'group brand-plaque relative p-4 sm:p-5 bg-darkroom border border-parchment/20 text-parchment/85 hover:text-parchment flex flex-col justify-between min-h-[96px] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-acid',
+                        'group brand-plaque relative px-3 py-3 bg-darkroom border border-parchment/20 text-parchment/85 hover:text-parchment flex flex-col items-center justify-center min-h-[112px] sm:min-h-[128px] cursor-pointer focus-visible:outline-2 focus-visible:outline-acid',
                     },
-                    // Top Micro Index + Arrow
+                    // Top Micro Index
                     h(
-                      'div',
-                      {
-                        className:
-                          'w-full flex items-center justify-between font-mono text-[10px] text-ash group-hover:text-acid mb-2',
-                      },
-                      h('span', null, String(idx + 1).padStart(2, '0')),
-                      h(Icon.ArrowUpRight, {
-                        className:
-                          'w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity',
-                      })
+                      'span',
+                      { className: 'absolute top-3 left-4 font-mono text-[10px] text-ash group-hover:text-acid' },
+                      String(idx + 1).padStart(2, '0')
                     ),
                     // Custom Vector Brand Logo
-                    h('div', { className: 'w-full' }, brand.logoSrc ? h(BrandLogo, { brand }) : brand.renderMark())
+                    h('div', { className: 'w-full h-[72px] sm:h-[84px] flex items-center justify-center' }, brand.logoSrc ? h(BrandLogo, { brand }) : brand.renderMark())
                   )
                 )
               )
