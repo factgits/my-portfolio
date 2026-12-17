@@ -1382,33 +1382,6 @@
             subClients: ['Taro', 'Supermi', 'SUN'],
             projects: [
               {
-                id: 'ogilvy-taro-crunch',
-                brandId: 'ogilvy-agency',
-                brandName: 'iQOO',
-                title: 'iQOO Z11: Soccer Formation',
-                subtitle: 'Z11 Series feature showcase in a football formation',
-                year: '2026',
-                duration: '06:19',
-                durationSeconds: 379,
-                resolution: '1080×1920',
-                role: 'Motion Designer',
-                category: '3D & Motion',
-                style: 'kinetic-type',
-                accentColor: '#F97316',
-                secondaryColor: '#FDBA74',
-                bgTone: '#1A0F08',
-                story: 'A showcase of the iQOO Z11 Series features, staged as a football formation to ride the World Cup season.',
-                challenge: 'No 3D model was provided, so I learned 3D modeling, built the phone from scratch and animated the .glb in After Effects.',
-                tools: ['After Effects', 'Premiere Pro', 'Photoshop', 'Vectary'],
-                deliverables: ['9:16 Social Media Video'],
-                credits: [{ label: 'Format', value: '9:16 Social Media' }],
-                chapters: [],
-                thumbnailAspect: '9:16',
-                videoAspect: '9:16',
-                gifUrl: 'https://assets.reelflix.my.id/GIF/iQOO-Bola-half.gif',
-                videoUrl: 'https://assets.reelflix.my.id/Portofolio%20Videos/iQOO%20Bola.mp4',
-              },
-              {
                 id: 'ogilvy-taro-brownies',
                 brandId: 'ogilvy-agency',
                 brandName: 'Ogilvy Agency',
@@ -1811,6 +1784,35 @@
           ...BRAND_ROWS.flatMap((r) => r.projects),
           ...FREELANCE_ROWS.flatMap((r) => r.projects),
         ];
+
+        // iQOO Z11: Soccer Formation: kept for Notable Works, no longer listed on the Freelance page
+        ALL_PROJECTS.push({
+          id: 'ogilvy-taro-crunch',
+          brandId: 'ogilvy-agency',
+          brandName: 'iQOO',
+          title: 'iQOO Z11: Soccer Formation',
+          subtitle: 'Z11 Series feature showcase in a football formation',
+          year: '2026',
+          duration: '06:19',
+          durationSeconds: 379,
+          resolution: '1080×1920',
+          role: 'Motion Designer',
+          category: '3D & Motion',
+          style: 'kinetic-type',
+          accentColor: '#F97316',
+          secondaryColor: '#FDBA74',
+          bgTone: '#1A0F08',
+          story: 'A showcase of the iQOO Z11 Series features, staged as a football formation to ride the World Cup season.',
+          challenge: 'No 3D model was provided, so I learned 3D modeling, built the phone from scratch and animated the .glb in After Effects.',
+          tools: ['After Effects', 'Premiere Pro', 'Photoshop', 'Vectary'],
+          deliverables: ['9:16 Social Media Video'],
+          credits: [{ label: 'Format', value: '9:16 Social Media' }],
+          chapters: [],
+          thumbnailAspect: '9:16',
+          videoAspect: '9:16',
+          gifUrl: 'https://assets.reelflix.my.id/GIF/iQOO-Bola-half.gif',
+          videoUrl: 'https://assets.reelflix.my.id/Portofolio%20Videos/iQOO%20Bola.mp4',
+        });
 
         ALL_PROJECTS.push({
           id: 'asax-ai-launch', brandId: 'asa-ren', brandName: 'Asa Ren',
@@ -5733,12 +5735,10 @@
   }
 </style>
 <style>
-  /* Mobile/tablet: tinggi thumbnail Freelance ditulis eksplisit (Safari bisa membuat aspect-ratio di flex row jadi 0) */
-  @media (max-width: 1023.98px), (pointer: coarse) {
-    #root .gallery-plate.aspect-video { width: 290px; height: 163px; aspect-ratio: auto; align-self: center; }
-    #root .gallery-plate.aspect-\[9\/16\] { width: 205px; height: 364px; aspect-ratio: auto; align-self: center; }
-  }
-  @media (min-width: 640px) and (max-width: 1023.98px), (min-width: 640px) and (pointer: coarse) {
+  /* Tinggi thumbnail ditulis eksplisit di semua ukuran layar (aspect-ratio di flex row bisa jadi 0 -> thumbnail cuma garis) */
+  #root .gallery-plate.aspect-video { width: 290px; height: 163px; aspect-ratio: auto; align-self: center; flex: 0 0 auto; }
+  #root .gallery-plate.aspect-\[9\/16\] { width: 205px; height: 364px; aspect-ratio: auto; align-self: center; flex: 0 0 auto; }
+  @media (min-width: 640px) {
     #root .gallery-plate.aspect-video { width: 355px; height: 200px; }
     #root .gallery-plate.aspect-\[9\/16\] { width: 240px; height: 427px; }
   }
