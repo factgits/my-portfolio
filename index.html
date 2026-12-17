@@ -388,6 +388,7 @@
       src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"
     ></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.js"></script>
     <script>
       (function () {
         const {
@@ -1402,7 +1403,7 @@
                 chapters: [],
                 thumbnailAspect: '9:16',
                 videoAspect: '9:16',
-                gifUrl: 'https://assets.reelflix.my.id/GIF/iQOO-Bola.gif',
+                gifUrl: 'https://assets.reelflix.my.id/GIF/iQOO-Bola-half.gif',
                 videoUrl: 'https://assets.reelflix.my.id/Portofolio%20Videos/iQOO%20Bola.mp4',
               },
               {
@@ -1816,8 +1817,8 @@
           role: 'Motion Designer', category: 'HUD & UI Motion', style: 'aero-particles',
           accentColor: '#10B981', secondaryColor: '#34D399', bgTone: '#0A1512',
           thumbnailAspect: '16:9', videoAspect: '16:9',
-          gifUrl: 'https://assets.reelflix.my.id/GIF/AsaXAI-2.gif',
-          videoUrl: 'https://assets.reelflix.my.id/Portofolio%20Videos/AsaX-AI-ios.mp4',
+          gifUrl: 'https://assets.reelflix.my.id/GIF/AsaX%20AI-half.gif',
+          videoUrl: 'https://assets.reelflix.my.id/Portofolio%20Videos/AsaX%20AI.mp4',
           story: 'AsaX AI is an AI-powered health recommendation app that Asa Ren is preparing to launch. The company needed a launch video that shows how smart the app is, walking viewers through its features and how it turns their health information into personalised recommendations.',
           challenge: 'The video relies on complex UI animation, with many interface elements that had to move in sequence and stay readable. It also features a 3D phone mockup, so the screen animation had to stay locked to the device as it rotated and the camera moved.',
           tools: ['After Effects', 'Premiere Pro', 'Illustrator', 'Photoshop', 'Figma'],
@@ -2893,27 +2894,54 @@
         /* =====================================================================
            5. GALLERY ARTWORK PLATE (THUMBNAIL + GENERATIVE GRAPHIC)
            ===================================================================== */
+        // GIF diputar maju lalu mundur (boomerang). Frame disimpan sekali per URL, maks. lebar 480px.
+        const gifCache = {};
+        async function decodeGif(url) {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(res.status);
+          const r = new window.GifReader(new Uint8Array(await res.arrayBuffer()));
+          const w = r.width, h_ = r.height, k = Math.min(1, 480 / w);
+          const full = document.createElement('canvas'), small = document.createElement('canvas');
+          full.width = w; full.height = h_;
+          small.width = Math.round(w * k); small.height = Math.round(h_ * k);
+          const fx = full.getContext('2d'), sx = small.getContext('2d');
+          const px = new Uint8ClampedArray(w * h_ * 4), frames = [];
+          const n = r.numFrames(), step = Math.ceil(n / 90); // GIF panjang: ambil sebagian frame
+          for (let i = 0; i < n; i++) {
+            const info = r.frameInfo(i);
+            const before = info.disposal === 3 ? px.slice() : null;
+            r.decodeAndBlitFrameRGBA(i, px);
+            const ms = (info.delay > 1 ? info.delay : 10) * 10;
+            if (i % step === 0) {
+              fx.putImageData(new ImageData(px, w, h_), 0, 0);
+              sx.clearRect(0, 0, small.width, small.height);
+              sx.drawImage(full, 0, 0, small.width, small.height);
+              frames.push({ img: await createImageBitmap(small), ms });
+            } else frames[frames.length - 1].ms += ms;
+            if (info.disposal === 2) {
+              for (let y = info.y; y < info.y + info.height; y++) px.fill(0, (y * w + info.x) * 4, (y * w + info.x + info.width) * 4);
+            } else if (before) px.set(before);
+            do { await new Promise((ok) => setTimeout(ok, 0)); } while (window.__pagerMoving); // jangan ganggu scroll
+          }
+          return frames;
+        }
+
         function GifThumb({ project }) {
           const box = React.useRef(null);
           const canvas = React.useRef(null);
-          const decoder = React.useRef(null);
-          const frame = React.useRef(0);
+          const pos = React.useRef({ i: 0, dir: 1 });
           const [seen, setSeen] = useState(false);
-          const [ready, setReady] = useState(false);
-          // fallback for browsers without ImageDecoder, or if the file blocks cross-origin reads
-          const [plain, setPlain] = useState(!window.ImageDecoder);
+          const [frames, setFrames] = useState(null);
+          const [plain, setPlain] = useState(!window.GifReader || !window.createImageBitmap || /\.webp$/i.test(project.gifUrl));
           const [failed, setFailed] = useState(false);
 
-          const paint = async (index) => {
-            const { image } = await decoder.current.decode({ frameIndex: index });
+          const paint = (f) => {
             const c = canvas.current;
-            if (c) {
-              if (c.width !== image.displayWidth) { c.width = image.displayWidth; c.height = image.displayHeight; }
-              c.getContext('2d').drawImage(image, 0, 0);
-            }
-            const ms = (image.duration || 100000) / 1000;
-            image.close();
-            return ms;
+            if (!c) return;
+            if (c.width !== f.img.width) { c.width = f.img.width; c.height = f.img.height; }
+            const x = c.getContext('2d');
+            x.clearRect(0, 0, c.width, c.height);
+            x.drawImage(f.img, 0, 0);
           };
 
           useEffect(() => {
@@ -2923,44 +2951,32 @@
           }, []);
 
           useEffect(() => {
-            if (plain) return;
+            if (plain || !seen || frames) return;
             let alive = true;
-            (async () => {
-              try {
-                const res = await fetch(project.gifUrl);
-                if (!res.ok) throw new Error(res.status);
-                const type = /\.webp$/i.test(project.gifUrl) ? 'image/webp' : 'image/gif';
-                const d = new ImageDecoder({ data: await res.arrayBuffer(), type });
-                await d.tracks.ready;
-                await d.completed;
-                if (!alive) return d.close();
-                decoder.current = d;
-                await paint(0);
-                if (alive) setReady(true);
-              } catch (e) {
-                if (alive) setPlain(true);
-              }
-            })();
-            return () => { alive = false; if (decoder.current) decoder.current.close(); decoder.current = null; };
-          }, [project.gifUrl, plain]);
+            const url = project.gifUrl;
+            (gifCache[url] = gifCache[url] || decodeGif(url)).then(
+              (fr) => { if (alive) setFrames(fr); },
+              () => { delete gifCache[url]; if (alive) setPlain(true); }
+            );
+            return () => { alive = false; };
+          }, [project.gifUrl, plain, seen, frames]);
 
-          // play only while in view; pausing keeps the current frame on the canvas
           useEffect(() => {
-            if (!ready || !seen || plain) return;
-            let alive = true;
+            if (!frames || !seen || plain) return;
             let timer;
-            const tick = async () => {
+            const tick = () => {
               if (window.__pagerMoving) { timer = setTimeout(tick, 80); return; }
-              try {
-                const ms = await paint(frame.current);
-                if (!alive) return;
-                frame.current = (frame.current + 1) % decoder.current.tracks.selectedTrack.frameCount;
-                timer = setTimeout(tick, ms);
-              } catch (e) {}
+              const p = pos.current, f = frames[p.i];
+              paint(f);
+              if (frames.length > 1) {
+                if (p.i + p.dir < 0 || p.i + p.dir >= frames.length) p.dir = -p.dir;
+                p.i += p.dir;
+              }
+              timer = setTimeout(tick, f.ms);
             };
             tick();
-            return () => { alive = false; clearTimeout(timer); };
-          }, [ready, seen, plain]);
+            return () => clearTimeout(timer);
+          }, [frames, seen, plain]);
 
           if (failed) return h(ProjectArtwork, { project: { ...project, gifUrl: undefined }, hideTitle: true });
           const fill = 'absolute inset-0 w-full h-full object-cover';
@@ -5373,7 +5389,6 @@
   (function () {
     var DUR = 950, THRESH = 30, QUIET = 140;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var unlocked = false; // true setelah sampai Brands Worked: scroll bebas sampai refresh
     var busy = false, waitQuiet = false, acc = 0, accTimer, quietTimer;
     var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 
@@ -5391,7 +5406,7 @@
     // index of the section to jump to, or -1 to let the browser scroll normally
     function nextIndex(dir) {
       var secs = sections();
-      if (unlocked || !secs || document.querySelector('[role="dialog"]')) return -1;
+      if (!secs || document.querySelector('[role="dialog"]')) return -1;
       var nh = navH(), cur = 0;
       secs.forEach(function (s, i) { if (s.top.getBoundingClientRect().top <= nh + 8) cur = i; });
       if (dir > 0) {
@@ -5408,8 +5423,9 @@
       var secs = sections(), sec = secs[idx], R = window.__reveal;
       var target = idx === 0 ? 0 : Math.max(0, Math.round(sec.top.getBoundingClientRect().top + window.scrollY - navH()));
       var from = window.scrollY, dist = target - from, t0 = null, clock = 0, root = document.documentElement;
-      started = true; busy = true; window.__pagerMoving = true; root.classList.add('pager-moving');
-      var line = idx === 2 ? sec.els[0].querySelector('.brands-line') : null;
+      busy = true; window.__pagerMoving = true; root.classList.add('pager-moving');
+      var again = !!(R && R.played && R.played(sec.els)); // sudah pernah dianimasikan: tidak diputar lagi
+      var line = idx === 2 && !again ? sec.els[0].querySelector('.brands-line') : null;
       if (dir > 0 && line) line.style.transform = 'scaleX(0)';
       if (dir > 0 && R) R.hide(sec.els);          // content waits invisible until the scroll lands
       function done() {
@@ -5420,7 +5436,6 @@
           if (!reduce) line.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
             { duration: 1300, delay: 350, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' });
         }
-        if (idx === 2) unlocked = true;
         busy = false; waitQuiet = true; armQuiet();
       }
       function step(now) {
@@ -5433,27 +5448,18 @@
       requestAnimationFrame(step);
     }
 
-    // Juga unlock kalau Brands Worked dicapai tanpa pager (mis. drag scrollbar)
-    window.addEventListener('scroll', function () {
-      if (unlocked || busy) return;
-      var secs = sections();
-      if (secs && secs[2].top.getBoundingClientRect().top <= navH() + 8) unlocked = true;
-    }, { passive: true });
-
-    // Pindah ke tab lain (Freelance / CV) = intro selesai; hanya refresh yang mengulang
+    // Setiap kali Home dibuka (load, atau balik dari CV / Freelance) kondisinya sama: hijack & animasi scroll aktif dari awal.
+    function resetSeen() { document.documentElement.classList.remove('seen-notable', 'seen-brands'); }
+    var lastHero = document.querySelector('.hero');
     new MutationObserver(function () {
-      var m = document.querySelector('main');
-      if (!m || !m.children.length || m.children[0].classList.contains('hero')) return;
-      unlocked = true;
-      document.documentElement.classList.add('seen-notable', 'seen-brands');
+      var h = document.querySelector('.hero');
+      if (h !== lastHero) { lastHero = h; if (h) resetSeen(); }
     }).observe(document.getElementById('root'), { childList: true, subtree: true });
-
-    // Sudah pernah main, lalu klik menu/tab: hijack & animasi scroll mati sampai refresh
-    var started = false;
-    window.addEventListener('pager:leave', function () {
-      if (!started && !unlocked) return;
-      unlocked = true;
-      document.documentElement.classList.add('seen-notable', 'seen-brands');
+    window.addEventListener('reveal:reset', function () {
+      setTimeout(function () {
+        var m = document.querySelector('main');
+        if (m && m.children[0] && m.children[0].classList.contains('hero')) resetSeen();
+      }, 0);
     });
 
     function warm() {
@@ -5516,7 +5522,7 @@
   #root section[aria-label="Brands worked"] { padding-top: 16px !important; }
 </style>
 <script>
-  /* Fade + rise-in untuk Notable Works & Brands Worked, diputar tiap kali pager scroll turun ke section itu.
+  /* Fade + rise-in untuk Notable Works & Brands Worked, diputar tiap kali pager scroll turun ke section itu (hanya sekali per section sampai halaman di-refresh).
      Pager memanggil hide() sebelum scroll dan play() setelah sampai. */
   (function () {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
@@ -5535,6 +5541,7 @@
     var played = {}; // tiap section hanya dianimasikan sekali sampai refresh
     function key(secs) { return secs[0].getAttribute('aria-label'); }
     window.__reveal = {
+      played: function (secs) { return !!played[key(secs)]; },
       hide: function (secs) {
         if (played[key(secs)]) return;
         all(secs).forEach(function (el) { el.getAnimations().forEach(function (a) { if (a.id === 'reveal') a.cancel(); }); el.style.opacity = '0'; });
