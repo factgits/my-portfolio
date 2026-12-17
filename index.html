@@ -4,8 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Safir Aksel Wandowo - Creative Portofolio</title>
-    <meta name="claude:search" content="Creative portfolio of Safir Aksel Wandowo, a motion designer. Scroll through a hero, a 3D carousel of notable works, and the brands worked with. Dark editorial look, similar to a film reel portfolio." />
-    <meta name="claude:search" content="A dark, streaming-style creative portfolio for Safir Aksel Wandowo, a motion designer and video editor. Visitors switch between Home, CV and Freelance pages and browse project rows.">
     <meta
       name="description"
       content="Motion designer and video editor based in Yogyakarta, Indonesia."
@@ -21,6 +19,8 @@
 <meta property="og:image" content="https://assets.reelflix.my.id/Elements/thumbnail%20sosmed-2.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
 <meta name="twitter:image" content="https://assets.reelflix.my.id/Elements/thumbnail%20sosmed-2.jpg" />
+<link rel="icon" type="image/png" sizes="180x180" href="/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/assets/favicon.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22heroGradient%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22%3E%3Cstop offset=%220%25%22 stop-color=%22%239CC4FF%22 /%3E%3Cstop offset=%2250%25%22 stop-color=%22%23D99BFF%22 /%3E%3Cstop offset=%22100%25%22 stop-color=%22%23FFB8A0%22 /%3E%3C/linearGradient%3E%3ClinearGradient id=%22dollarGradient%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23FFFFFF%22 /%3E%3Cstop offset=%2235%25%22 stop-color=%22%239CC4FF%22 /%3E%3Cstop offset=%2270%25%22 stop-color=%22%23D99BFF%22 /%3E%3Cstop offset=%22100%25%22 stop-color=%22%23FFB8A0%22 /%3E%3C/linearGradient%3E%3Cfilter id=%22borderGlow%22 x=%22-20%25%22 y=%22-20%25%22 width=%22140%25%22 height=%22140%25%22%3E%3CfeGaussianBlur stdDeviation=%221.2%22 result=%22blur%22 /%3E%3CfeMerge%3E%3CfeMergeNode in=%22blur%22 /%3E%3CfeMergeNode in=%22SourceGraphic%22 /%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect x=%223%22 y=%223%22 width=%2258%22 height=%2258%22 rx=%2214%22 fill=%22%23000000%22 /%3E%3Crect x=%223%22 y=%223%22 width=%2258%22 height=%2258%22 rx=%2214%22 fill=%22none%22 stroke=%22url(%23heroGradient)%22 stroke-width=%222%22 filter=%22url(%23borderGlow)%22 /%3E%3Ctext x=%2232%22 y=%2249.5%22 font-family=%22Inter, -apple-system, system-ui, sans-serif%22 font-size=%2250%22 font-weight=%22700%22 fill=%22url(%23dollarGradient)%22 text-anchor=%22middle%22%3E%24%3C/text%3E%3C/svg%3E" />
 
     <!-- Editorial, Constructivist & Monospace Typography -->
@@ -83,57 +83,8 @@
         margin: 0;
         background-color: var(--bg-celluloid);
         color: var(--ink-parchment);
-        font-family: 'Space Grotesk', system-ui, sans-serif;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
-      }
-
-      /* 35mm Analog Film Grain Overlay */
-      .film-grain {
-        position: fixed;
-        inset: 0;
-        z-index: 90;
-        pointer-events: none;
-        opacity: 0.042;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-      }
-
-      /* Architectural Drafting Grid */
-      .drafting-grid {
-        background-image:
-          linear-gradient(to right, rgba(243, 239, 230, 0.04) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(243, 239, 230, 0.04) 1px, transparent 1px);
-        background-size: 56px 56px;
-      }
-
-      /* Diagonal Hatch Pattern */
-      .diag-hatch {
-        background-image: repeating-linear-gradient(
-          -45deg,
-          rgba(243, 239, 230, 0.05) 0px,
-          rgba(243, 239, 230, 0.05) 1px,
-          transparent 1px,
-          transparent 9px
-        );
-      }
-
-      /* Celluloid Sprocket Holes */
-      .sprocket-strip {
-        background-image: repeating-linear-gradient(
-          to right,
-          transparent 0px,
-          transparent 10px,
-          rgba(243, 239, 230, 0.16) 10px,
-          rgba(243, 239, 230, 0.16) 16px,
-          transparent 16px,
-          transparent 26px
-        );
-      }
-
-      /* Vertical Writing Mode for Avant-Garde Index Spines */
-      .writing-vertical {
-        writing-mode: vertical-rl;
-        transform: rotate(180deg);
       }
 
       /* Hide Scrollbars on Swimlanes */
@@ -187,23 +138,10 @@
         background: #ff331f;
       }
 
-      @keyframes recPulse {
-        0%,
-        100% {
-          opacity: 0.45;
-        }
-        50% {
-          opacity: 1;
-        }
-      }
-      .animate-rec {
-        animation: recPulse 2.1s ease-in-out infinite;
-      }
     
       /* ===== Dark product-page: true black, soft light, large type ===== */
       :root{--c-celluloid:0 0 0;--c-darkroom:16 16 19;--c-plate:29 29 32;--c-parchment:245 245 247;--c-ash:161 161 170;--c-vermilion:214 132 255;--c-acid:120 180 255;--c-cobalt:90 120 255;--bg-celluloid:#000;--ink-parchment:#f5f5f7}
       .film-grain,.sprocket-strip,.hero>[aria-hidden]:not(.hero-portrait){display:none!important}
-      .drafting-grid,.diag-hatch{background-image:none}
       #root [class*="shadow-["]{box-shadow:none}
       #root [class*="border-parchment"]{border-color:rgb(255 255 255/.08)}
       #root .font-mono{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif;letter-spacing:0;text-transform:none}
@@ -218,7 +156,6 @@
       .hero .grid>div{grid-column:1/-1;background:transparent;border:0;text-align:center}
       .hero .grid>div:first-child *{justify-content:center;margin-left:auto;margin-right:auto}
       .hero h1{font-size:clamp(3rem,9vw,7rem)!important}
-      .hero .grid>div+div{border:1px solid rgb(255 255 255/.12);border-radius:32px;overflow:hidden;background:linear-gradient(160deg,#1c1c22,#08080a);box-shadow:0 40px 120px -30px rgb(110 100 255/.55)!important}
       .zone-blue{background:linear-gradient(180deg,#000,#0c0c14 50%,#000)!important}
       .zone-pink{background:radial-gradient(70% 80% at 50% 0,rgb(120 90 255/.18),transparent 70%),#000!important}
       .brand-plaque,.brand-plaque:hover{background:linear-gradient(160deg,#1b1b20,#0c0c0f);transform:none;box-shadow:none}
@@ -228,8 +165,6 @@
       .gallery-plate{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
       .gallery-plate:hover,.gallery-plate:focus-visible{transform:scale(1.035);border-color:rgb(255 255 255/.3)!important;box-shadow:0 24px 60px -18px rgb(110 100 255/.65)!important}
       .hang .no-scrollbar{padding-top:20px;padding-bottom:40px}
-      @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.hero .grid>div+div{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}}
-      @keyframes rise{from{transform:scale(.88);opacity:.4}to{transform:none;opacity:1}}
       @media(prefers-reduced-motion:reduce){#root *{transition:none!important}}
       #root header>div{justify-content:center}
       #root .role-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
@@ -244,10 +179,8 @@
       #root .cv-head{font-size:clamp(1.5rem,3vw,2rem);font-weight:600;letter-spacing:-.02em;line-height:1.15;color:#f5f5f7;gap:12px;margin-bottom:24px}
       #root .cv-head>*{font-size:inherit}
       #root .cv-head svg{width:.9em;height:.9em;flex-shrink:0;color:#d684ff}
-      #root .tool-chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 10px;border-radius:12px;background:linear-gradient(160deg,#2a2a31,#141418);font-size:.75rem}
-      #root .tool-chip img{width:28px;height:28px;object-fit:contain}
-      #root .tool-chip{gap:7px;height:34px;min-width:0;padding:0 10px 0 7px;border-radius:9px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
-      #root .tool-chip img{width:22px;height:22px}
+      #root .tool-chip{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;min-width:0;padding:0 10px 0 7px;border-radius:9px;background:linear-gradient(160deg,#2a2a31,#141418);font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+      #root .tool-chip img{width:22px;height:22px;object-fit:contain}
 
       /* ===== Nav pill ===== */
       .nav-pill{background:rgb(255 255 255/.07);border:1px solid rgb(255 255 255/.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgb(255 255 255/.08)}
@@ -263,8 +196,6 @@
       /* ===== Freelance page hero (distinct from Home hero) ===== */
       .fl-hero{background:radial-gradient(55% 60% at 50% 0,rgb(45 212 191/.20),transparent 70%),radial-gradient(40% 50% at 85% 30%,rgb(255 140 110/.16),transparent 70%),radial-gradient(40% 50% at 12% 35%,rgb(140 100 255/.14),transparent 70%),#000}
       .fl-rings{position:absolute;left:50%;top:-42%;width:min(1100px,140vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 62px,rgb(255 255 255/.045) 62px 63px);-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 20%,transparent 68%);mask-image:radial-gradient(circle at 50% 50%,#000 20%,transparent 68%)}
-      .fl-eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;font-size:.8rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#d7fff7;background:rgb(45 212 191/.10);border:1px solid rgb(45 212 191/.35)}
-      .fl-dot{width:7px;height:7px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 12px #2dd4bf}
       #root .fl-hero h1{font-size:clamp(2.75rem,8vw,6rem);background:linear-gradient(100deg,#fff 15%,#a7f3e6 45%,#ffb8a0 75%,#ffd9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
       .fl-chip{padding:9px 18px;border-radius:999px;font-size:.875rem;color:#a1a1aa;background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.12)}
       .fl-chip b{color:#f5f5f7;font-weight:600;font-variant-numeric:tabular-nums}
@@ -286,13 +217,6 @@
         .glass-play{width:36px !important;height:36px !important;opacity:.82;background:rgb(255 255 255/.1)}
         .glass-play svg{width:13px !important;height:13px !important}
       }
-
-      /* ===== Agency row: sub-headline + switchable title ===== */
-      .row-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 .6rem;font-size:.7rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#a1a1aa}
-      .row-eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-      .row-title-btn{display:inline-flex;align-items:center;gap:.3em;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer}
-      .row-title-btn:hover{opacity:.85}
-      .row-hint{margin:.9rem 0 0;font-size:.875rem;color:#a1a1aa}
 
       /* ===== Brand switcher under the agency headline (light) ===== */
       .brand-switch-label{font-size:.8rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#a1a1aa}
@@ -383,9 +307,6 @@
     </style>
   </head>
   <body>
-    <!-- Analog 35mm Grain Layer -->
-    <div class="film-grain" aria-hidden="true"></div>
-
     <!-- Root Mount -->
     <div id="root"></div>
 
@@ -1844,9 +1765,6 @@
           chapters: [],
         });
 
-        const FEATURED_HERO_PROJECT =
-          ALL_PROJECTS.find((p) => p.featured) || ALL_PROJECTS[0];
-
         const NOTABLE_WORKS = [
           'asax-ai-launch',
           'ogilvy-taro-crunch',
@@ -2443,13 +2361,6 @@
               { viewBox: '0 0 24 24', fill: 'currentColor', ...props },
               h('polygon', { points: '6 4 20 12 6 20 6 4' })
             ),
-          Pause: (props) =>
-            h(
-              'svg',
-              { viewBox: '0 0 24 24', fill: 'currentColor', ...props },
-              h('rect', { x: 6, y: 4, width: 4, height: 16 }),
-              h('rect', { x: 14, y: 4, width: 4, height: 16 })
-            ),
           ChevronLeft: (props) =>
             h(
               'svg',
@@ -2561,20 +2472,6 @@
                 ...props,
               },
               h('polyline', { points: '20 6 9 17 4 12' })
-            ),
-          ArrowUpRight: (props) =>
-            h(
-              'svg',
-              {
-                viewBox: '0 0 24 24',
-                fill: 'none',
-                stroke: 'currentColor',
-                strokeWidth: 2,
-                strokeLinecap: 'square',
-                ...props,
-              },
-              h('line', { x1: 7, y1: 17, x2: 17, y2: 7 }),
-              h('polyline', { points: '7 7 17 7 17 17' })
             ),
         };
 
@@ -3403,16 +3300,7 @@
           );
         }
 
-        function HeroBanner({ project, onSelectProject }) {
-          const [heroReelIndex, setHeroReelIndex] = useState(0);
-          const heroSlides = [
-            project,
-            NOTABLE_WORKS[0],
-            NOTABLE_WORKS[1],
-            NOTABLE_WORKS[4],
-          ].filter(Boolean);
-          const activeSlide = heroSlides[heroReelIndex % heroSlides.length];
-
+        function HeroBanner() {
           return h(
             'section',
             {
@@ -3512,7 +3400,6 @@
           const trackRef = useRef(null);
           const tapTimerRef = useRef(null);
           const rafRef = useRef(null);
-          const snapTimerRef = useRef(null);
           const animRef = useRef(null);
           const dragRef = useRef({
             active: false,
@@ -3543,7 +3430,6 @@
               observer.disconnect();
               if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
               if (tapTimerRef.current !== null) clearTimeout(tapTimerRef.current);
-              if (snapTimerRef.current !== null) clearTimeout(snapTimerRef.current);
               if (animRef.current !== null) cancelAnimationFrame(animRef.current);
             };
           }, [measure]);
@@ -3638,7 +3524,6 @@
             if (e.pointerType !== 'mouse') return;
             const el = trackRef.current;
             if (!el) return;
-            if (snapTimerRef.current !== null) clearTimeout(snapTimerRef.current);
             if (animRef.current !== null) { cancelAnimationFrame(animRef.current); animRef.current = null; }
             el.style.scrollSnapType = 'none';
             dragRef.current = {
@@ -3880,7 +3765,6 @@
                       ? 1 - 0.48 * normDist
                       : Math.max(0.26, 0.52 - 0.24 * (normDist - 1));
                   const isCentered = idx === activeIndex && normDist < 0.25;
-                  const isVertical = project.videoAspect === '9:16';
                   const isTapped = tappedId === project.id;
                   const finalScale = isTapped ? scale * 0.96 : scale;
                   const brandLabel = project.clientName
@@ -4156,7 +4040,6 @@
         function BrandSwimlaneRow({
           row,
           rowIndex,
-          activeCategory,
           onSelectProject,
           subClientRequest,
         }) {
@@ -4216,13 +4099,9 @@
                 !row.subClients ||
                 activeSubClient === 'Selected Works' ||
                 p.clientName === activeSubClient;
-              const matchCat =
-                !activeCategory ||
-                activeCategory === 'All' ||
-                p.category === activeCategory;
-              return matchSub && matchCat;
+              return matchSub;
             });
-          }, [row, activeSubClient, activeCategory, selectedWorks]);
+          }, [row, activeSubClient, selectedWorks]);
 
           const updateScrollButtons = useCallback(() => {
             const el = scrollerRef.current;
@@ -4527,16 +4406,6 @@
           if (!project) return null;
 
           const isVertical = project.videoAspect === '9:16';
-          const currentSec = Math.floor(progress * project.durationSeconds);
-          const formattedCurrent = `00:${String(currentSec).padStart(2, '0')}`;
-
-          const parseTimecodeToProgress = (tc) => {
-            const parts = tc.split(':').map(Number);
-            if (parts.length !== 2 || isNaN(parts[1])) return 0;
-            const sec = parts[0] * 60 + parts[1];
-            return Math.min(0.98, Math.max(0, sec / project.durationSeconds));
-          };
-
           return h(
             'div',
             {
@@ -4741,7 +4610,6 @@
                       )
                     )
                   ),
-                  null,
                   h(
                     'div',
                     { className: 'grid grid-cols-1 sm:grid-cols-2 gap-4' },
@@ -4833,7 +4701,7 @@
               )));
         }
 
-        function CVView({ onSelectPage, onNavigateToBrand }) {
+        function CVView() {
           const [copied, setCopied] = useState(false);
           const email = 'safiraksel@gmail.com';
 
@@ -4854,10 +4722,6 @@
             }
             document.body.removeChild(textarea);
           };
-
-          const allTools = Array.from(
-            new Set(ALL_PROJECTS.flatMap((p) => p.tools))
-          );
 
           const clientList = [
             ...BRAND_ROWS.map((r) => r.brandName),
@@ -5130,7 +4994,6 @@
                   key: row.id,
                   row,
                   rowIndex: idx,
-                  activeCategory: 'All',
                   onSelectProject,
                   subClientRequest,
                 })
@@ -5142,7 +5005,7 @@
         /* =====================================================================
            14. FOOTER COLOPHON
            ===================================================================== */
-        function Footer({ activePage, onSelectPage }) {
+        function Footer() {
           return h(
             'footer',
             {
@@ -5188,16 +5051,7 @@
         function App() {
           const [activePage, setActivePage] = useState('Home');
           const [selectedProject, setSelectedProject] = useState(null);
-          const [activeCategory, setActiveCategory] = useState('All');
           const [subClientRequest, setSubClientRequest] = useState(null);
-
-          const categories = [
-            'All',
-            '3D & CGI',
-            'Kinetic Type',
-            'Title Design',
-            'HUD & UI Motion',
-          ];
 
           const handleSelectPage = (page) => {
             window.dispatchEvent(new Event('pager:leave'));
@@ -5220,7 +5074,6 @@
 
           const handleNavigateToBrand = (targetPage, targetRowId, subClient) => {
             window.dispatchEvent(new Event('pager:leave'));
-            setActiveCategory('All');
             if (subClient) {
               setSubClientRequest({ rowId: targetRowId, client: subClient, nonce: Date.now() });
             }
@@ -5261,10 +5114,7 @@
               h(
                 'main',
                 { className: 'flex-1' },
-                h(HeroBanner, {
-                  project: FEATURED_HERO_PROJECT,
-                  onSelectProject: setSelectedProject,
-                }),
+                h(HeroBanner),
                 h(NotableWorksCarousel, {
                   projects: NOTABLE_WORKS,
                   onSelectProject: setSelectedProject,
@@ -5281,24 +5131,19 @@
                       key: row.id,
                       row,
                       rowIndex: idx,
-                      activeCategory,
                       onSelectProject: setSelectedProject,
                     })
                   )
                 )
               ),
-            activePage === 'CV' &&
-              h(CVView, {
-                onSelectPage: handleSelectPage,
-                onNavigateToBrand: handleNavigateToBrand,
-              }),
+            activePage === 'CV' && h(CVView),
             activePage === 'Freelance' &&
               h(FreelanceView, {
                 onSelectProject: setSelectedProject,
                 onNavigateToBrand: handleNavigateToBrand,
                 subClientRequest,
               }),
-            h(Footer, { activePage, onSelectPage: handleSelectPage }),
+            h(Footer),
             h(ProjectModal, {
               project: selectedProject,
               onClose: () => setSelectedProject(null),
@@ -5309,100 +5154,6 @@
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(h(App));
-      })();
-    </script>
-    <!-- Scroll reveal: elements fade in and rise slowly from below -->
-    <style>
-      [data-reveal="hidden"] { opacity: 0 !important; }
-      @media print { [data-reveal="hidden"] { opacity: 1 !important; } }
-    </style>
-    <script>
-      (function () {
-        // Tweak these to change the feel
-        const DURATION = 1100; // ms
-        const DISTANCE = 48;   // px travelled upward
-        const STAGGER = 110;   // ms between elements appearing together
-
-        const TARGETS = [
-          'main h1', 'main h2', 'main h3', 'main p',
-          '.hero .py-7 > *', '.hero .pt-6', '.hero-portrait',
-          '.zone-blue > .relative', '.brand-plaque',
-          '.hang > div', '.fl-hero .z-10 > *', '.fl-rule',
-          'main .space-y-8 > div', 'footer > div'
-        ].join(',');
-
-        const SCROLL_REVEAL = false; // set to true to bring back the fade + rise-in on scroll
-        if (!SCROLL_REVEAL || !('IntersectionObserver' in window) || !Element.prototype.animate ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        let order = 0;
-        let lastY = window.scrollY;
-        let goingDown = false;
-        window.addEventListener('scroll', () => {
-          goingDown = window.scrollY > lastY;
-          lastY = window.scrollY;
-        }, { passive: true });
-
-        const enter = new IntersectionObserver((entries) => {
-          order = 0;
-          entries.forEach(({ target, isIntersecting }) => {
-            if (!isIntersecting) return;
-            enter.unobserve(target);
-            target.dataset.reveal = 'shown';
-            if (!goingDown) return; // scrolling up: just show it
-            target.animate(
-              [{ opacity: 0, translate: '0 ' + DISTANCE + 'px' }, { opacity: 1, translate: '0 0' }],
-              { duration: DURATION, delay: Math.min(order++, 6) * STAGGER,
-                easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }
-            );
-          });
-        }, { rootMargin: '0px 0px -30px 0px' });
-
-        function scan() {
-          document.querySelectorAll(TARGETS).forEach((el) => {
-            // skip anything already tracked, or inside an element that animates
-            if (el.dataset.reveal || el.parentElement.closest(TARGETS)) return;
-            // only content still below the screen waits to be revealed
-            if (el.getBoundingClientRect().top < window.innerHeight) {
-              el.dataset.reveal = 'shown';
-              return;
-            }
-            el.dataset.reveal = 'hidden';
-            enter.observe(el);
-          });
-        }
-
-        // Switching pages starts the scroll animations over
-        window.addEventListener('reveal:reset', () => {
-          enter.disconnect();
-          document.querySelectorAll('[data-reveal]').forEach((el) => el.removeAttribute('data-reveal'));
-          scan();
-        });
-
-        // React swaps pages in and out, so watch for new content
-        new MutationObserver(scan).observe(document.getElementById('root'), { childList: true, subtree: true });
-        scan();
-
-        // API for the section pager: hide a section's content, then replay the rise-in
-        const secEls = (sec) => Array.from(sec.querySelectorAll(TARGETS)).filter((el) => !el.parentElement.closest(TARGETS));
-        window.__reveal = {
-          hide(secs) { secs.forEach((s) => secEls(s).forEach((el) => { enter.unobserve(el); el.dataset.reveal = 'hidden'; })); },
-          play(secs) {
-            const els = [];
-            secs.forEach((sec) => secEls(sec).forEach((el) => { if (el.dataset.reveal === 'hidden') els.push(el); }));
-            const vh = window.innerHeight;
-            const vis = els.map((el) => { const r = el.getBoundingClientRect(); return r.top < vh - 30 && r.bottom > 0; }); // all reads first
-            let i = 0;
-            els.forEach((el, k) => {                                                                                          // then all writes
-              if (!vis[k]) { enter.observe(el); return; }
-              el.dataset.reveal = 'shown';
-              el.animate(
-                [{ opacity: 0, translate: '0 ' + DISTANCE + 'px' }, { opacity: 1, translate: '0 0' }],
-                { duration: DURATION, delay: Math.min(i++, 6) * STAGGER, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }
-              );
-            });
-          }
-        };
       })();
     </script>
   <style>
