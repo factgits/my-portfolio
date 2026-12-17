@@ -5125,6 +5125,7 @@
           ];
 
           const handleSelectPage = (page) => {
+            window.dispatchEvent(new Event('pager:leave'));
             setActivePage(page);
             window.scrollTo({ top: 0, behavior: 'instant' });
             queueMicrotask(() => window.dispatchEvent(new Event('reveal:reset')));
@@ -5143,6 +5144,7 @@
           };
 
           const handleNavigateToBrand = (targetPage, targetRowId, subClient) => {
+            window.dispatchEvent(new Event('pager:leave'));
             setActiveCategory('All');
             if (subClient) {
               setSubClientRequest({ rowId: targetRowId, client: subClient, nonce: Date.now() });
@@ -5406,7 +5408,7 @@
       var secs = sections(), sec = secs[idx], R = window.__reveal;
       var target = idx === 0 ? 0 : Math.max(0, Math.round(sec.top.getBoundingClientRect().top + window.scrollY - navH()));
       var from = window.scrollY, dist = target - from, t0 = null, clock = 0, root = document.documentElement;
-      busy = true; window.__pagerMoving = true; root.classList.add('pager-moving');
+      started = true; busy = true; window.__pagerMoving = true; root.classList.add('pager-moving');
       var line = idx === 2 ? sec.els[0].querySelector('.brands-line') : null;
       if (dir > 0 && line) line.style.transform = 'scaleX(0)';
       if (dir > 0 && R) R.hide(sec.els);          // content waits invisible until the scroll lands
@@ -5437,6 +5439,22 @@
       var secs = sections();
       if (secs && secs[2].top.getBoundingClientRect().top <= navH() + 8) unlocked = true;
     }, { passive: true });
+
+    // Pindah ke tab lain (Freelance / CV) = intro selesai; hanya refresh yang mengulang
+    new MutationObserver(function () {
+      var m = document.querySelector('main');
+      if (!m || !m.children.length || m.children[0].classList.contains('hero')) return;
+      unlocked = true;
+      document.documentElement.classList.add('seen-notable', 'seen-brands');
+    }).observe(document.getElementById('root'), { childList: true, subtree: true });
+
+    // Sudah pernah main, lalu klik menu/tab: hijack & animasi scroll mati sampai refresh
+    var started = false;
+    window.addEventListener('pager:leave', function () {
+      if (!started && !unlocked) return;
+      unlocked = true;
+      document.documentElement.classList.add('seen-notable', 'seen-brands');
+    });
 
     function warm() {
       var m = document.querySelector('main');
