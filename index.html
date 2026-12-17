@@ -271,12 +271,17 @@
       #root h2.row-title{position:relative;font-size:clamp(2rem,5vw,3.75rem);font-weight:800;letter-spacing:-.04em;line-height:1.05;background:linear-gradient(100deg,#fff 0%,color-mix(in srgb,var(--accent) 45%,#fff) 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.28em;text-wrap:wrap}
       #root h2.row-title::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:5px;border-radius:999px;background:var(--accent);box-shadow:0 0 18px var(--accent)}
 
-      /* ===== Sleek solid play button ===== */
-      .glass-play{position:relative;border-radius:50%;color:#0b0b10;background:linear-gradient(160deg,#ffffff,#e4e6ff);border:0;box-shadow:0 0 0 7px rgb(255 255 255/.16),0 14px 34px -8px rgb(0 0 0/.7);transition:box-shadow .3s ease,transform .3s ease}
-      .group:hover .glass-play,.group:focus-within .glass-play{box-shadow:0 0 0 11px rgb(255 255 255/.12),0 14px 34px -8px rgb(0 0 0/.7)}
-      /* touch devices have no hover, so keep the play button visible */
-      @media (hover:none) and (pointer:coarse){.play-hint{opacity:1 !important}}
-      .glass-play svg{fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+      /* ===== Translucent play button: frosted ring + white triangle, stays visible without hiding the GIF ===== */
+      .glass-play{position:relative;border-radius:50%;color:#fff;background:rgb(255 255 255/.18);border:1.5px solid rgb(255 255 255/.75);box-shadow:0 2px 14px rgb(0 0 0/.45),inset 0 0 0 1px rgb(0 0 0/.12);transition:background .25s ease,border-color .25s ease,transform .25s ease,opacity .25s ease}
+      .group:hover .glass-play,.group:focus-within .glass-play{background:rgb(255 255 255/.28);border-color:#fff}
+      .play-hint{transition:opacity .35s cubic-bezier(.4,0,.2,1) !important}
+      .glass-play svg{fill:currentColor;stroke:none;filter:drop-shadow(0 1px 2px rgb(0 0 0/.55))}
+      /* touch devices have no hover, so keep the play button visible, but small, see-through and without a dark scrim */
+      @media (hover:none) and (pointer:coarse){
+        .play-hint{opacity:1 !important;background:transparent !important}
+        .glass-play{width:36px !important;height:36px !important;opacity:.82;background:rgb(255 255 255/.1)}
+        .glass-play svg{width:13px !important;height:13px !important}
+      }
 
       /* ===== Agency row: sub-headline + switchable title ===== */
       .row-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 .6rem;font-size:.7rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#a1a1aa}
@@ -3625,93 +3630,6 @@
             }
           };
 
-          // glide to a scrollLeft with our own time-based animation, snapping off meanwhile
-          const glideTo = (left) => {
-            const el = trackRef.current;
-            if (!el) return;
-            if (animRef.current !== null) cancelAnimationFrame(animRef.current);
-            el.style.scrollSnapType = 'none';
-            const from = el.scrollLeft;
-            const dist = left - from;
-            const duration = Math.max(320, Math.min(650, 260 + Math.abs(dist) * 0.35));
-            const t0 = performance.now();
-            const finish = () => {
-              animRef.current = null;
-              const cur = trackRef.current;
-              if (!cur) return;
-              cur.scrollLeft = left;
-              cur.style.scrollSnapType = 'x mandatory';
-            };
-            const step = (now) => {
-              const cur = trackRef.current;
-              if (!cur) { animRef.current = null; return; }
-              const p = Math.max(0, Math.min(1, (now - t0) / duration));
-              if (p >= 1) { finish(); return; }
-              cur.scrollLeft = from + dist * (1 - Math.pow(1 - p, 3));
-              animRef.current = requestAnimationFrame(step);
-            };
-            if (Math.abs(dist) < 1) finish();
-            else animRef.current = requestAnimationFrame(step);
-          };
-
-          // Trackpad / horizontal wheel: scroll-snap swallows small wheel deltas (the carousel snaps
-          // straight back), so handle the swipe ourselves: one swipe gesture = one card.
-          const wheelStateRef = useRef({
-            acc: 0, lock: false, until: 0, lastAbs: 0, lastDir: 0, lastTime: 0, decay: 0,
-            targetIdx: 0, accTimer: null,
-          });
-          const carouselRef = useRef({});
-          carouselRef.current = { activeIndex, layout, viewportWidth, count: projects.length, glideTo };
-
-          useEffect(() => {
-            const el = trackRef.current;
-            if (!el) return;
-            const w = wheelStateRef.current;
-            const onWheel = (e) => {
-              if (e.ctrlKey) return;
-              const k = e.deltaMode === 1 ? 33 : 1;
-              const dx = e.deltaX * k;
-              const dy = e.deltaY * k;
-              if (!dx || Math.abs(dx) <= Math.abs(dy)) return; // vertical scroll: leave it to the page
-              e.preventDefault();
-              const now = performance.now();
-              const abs = Math.abs(dx);
-              const dir = dx > 0 ? 1 : -1;
-
-              // After a card change, ignore the trackpad's inertia tail, but unlock as soon as a NEW swipe
-              // starts: a pause, a change of direction, or the speed rising again after it had been decaying.
-              if (w.lock) {
-                if (abs <= w.lastAbs) w.decay += 1;
-                const pause = now - w.lastTime > 260;
-                const turned = dir !== w.lastDir;
-                const reaccel = now > w.until && w.decay >= 2 && abs > w.lastAbs * 1.4 + 2;
-                if (pause || turned || reaccel) { w.lock = false; w.acc = 0; }
-              }
-              w.lastAbs = abs; w.lastDir = dir; w.lastTime = now;
-              if (w.lock) return;
-
-              if (w.acc * dx < 0) w.acc = 0;
-              w.acc += dx;
-              clearTimeout(w.accTimer);
-              w.accTimer = setTimeout(() => { w.acc = 0; }, 160);
-              if (Math.abs(w.acc) < 18) return;
-
-              const c = carouselRef.current;
-              // while a glide is still running, chain from the card it is heading to
-              const base = animRef.current !== null ? w.targetIdx : c.activeIndex;
-              const target = Math.max(0, Math.min(c.count - 1, base + dir));
-              w.acc = 0;
-              if (target === base) return;
-              w.lock = true; w.decay = 0; w.until = now + 160; w.targetIdx = target;
-              c.glideTo(Math.max(0, (c.layout.centers[target] ?? 0) - c.viewportWidth / 2));
-            };
-            el.addEventListener('wheel', onWheel, { passive: false });
-            return () => {
-              el.removeEventListener('wheel', onWheel);
-              clearTimeout(w.accTimer);
-            };
-          }, []);
-
           const onPointerDown = (e) => {
             if (e.pointerType !== 'mouse') return;
             const el = trackRef.current;
@@ -3765,7 +3683,7 @@
                   const cur = trackRef.current;
                   if (!cur) return;
                   cur.scrollLeft = left;
-                  cur.style.scrollSnapType = 'x mandatory';
+                  cur.style.scrollSnapType = '';
                 };
                 const stepGlide = (now) => {
                   const cur = trackRef.current;
@@ -3919,7 +3837,7 @@
                   },
                   className:
                     'relative flex items-center overflow-x-auto no-scrollbar py-5 sm:py-6 cursor-grab active:cursor-grabbing',
-                  style: { gap: `${gap}px`, scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain' },
+                  style: { gap: `${gap}px`, overscrollBehaviorX: 'contain' },
                 },
                 // invisible snap points at each card's centre: one swipe = one video card
                 layout.centers.map((c, i) =>
@@ -5741,6 +5659,12 @@
   @media (min-width: 640px) {
     #root .gallery-plate.aspect-video { width: 355px; height: 200px; }
     #root .gallery-plate.aspect-\[9\/16\] { width: 240px; height: 427px; }
+  }
+</style>
+<style>
+  /* Notable Works: free native scrolling with wheel / trackpad; snapping only on touch screens */
+  @media (hover:none) and (pointer:coarse) {
+    #root section[aria-label="Notable Works"] .no-scrollbar { scroll-snap-type: x mandatory; }
   }
 </style>
 </body>
