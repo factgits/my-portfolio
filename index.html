@@ -3661,10 +3661,27 @@
                 target = Math.max(0, Math.min(projects.length - 1, target));
                 const left = Math.max(0, (layout.centers[target] ?? 0) - viewportWidth / 2);
                 el.scrollTo({ left, behavior: 'smooth' });
-                snapTimerRef.current = setTimeout(() => {
+                // turn snapping back on only once the glide has really finished. A fixed 500ms timer
+                // could fire mid-glide, and the browser then re-snapped back to the old card
+                const startedAt = performance.now();
+                let lastLeft = el.scrollLeft;
+                let stillTicks = 0;
+                const finishSnap = () => {
                   snapTimerRef.current = null;
                   if (trackRef.current) trackRef.current.style.scrollSnapType = 'x mandatory';
-                }, 500);
+                };
+                const waitForArrival = () => {
+                  const cur = trackRef.current;
+                  if (!cur) { snapTimerRef.current = null; return; }
+                  const now = cur.scrollLeft;
+                  const elapsed = performance.now() - startedAt;
+                  if (Math.abs(now - left) <= 1) { finishSnap(); return; }
+                  stillTicks = Math.abs(now - lastLeft) < 0.5 ? stillTicks + 1 : 0;
+                  lastLeft = now;
+                  if ((elapsed > 150 && stillTicks >= 3) || elapsed > 2000) { finishSnap(); return; }
+                  snapTimerRef.current = setTimeout(waitForArrival, 50);
+                };
+                snapTimerRef.current = setTimeout(waitForArrival, 50);
               }
               d.active = false;
               setTimeout(() => {
