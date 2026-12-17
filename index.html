@@ -274,6 +274,8 @@
       /* ===== Sleek solid play button ===== */
       .glass-play{position:relative;border-radius:50%;color:#0b0b10;background:linear-gradient(160deg,#ffffff,#e4e6ff);border:0;box-shadow:0 0 0 7px rgb(255 255 255/.16),0 14px 34px -8px rgb(0 0 0/.7);transition:box-shadow .3s ease,transform .3s ease}
       .group:hover .glass-play,.group:focus-within .glass-play{box-shadow:0 0 0 11px rgb(255 255 255/.12),0 14px 34px -8px rgb(0 0 0/.7)}
+      /* touch devices have no hover, so keep the play button visible */
+      @media (hover:none) and (pointer:coarse){.play-hint{opacity:1 !important}}
       .glass-play svg{fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 
       /* ===== Agency row: sub-headline + switchable title ===== */
@@ -3499,10 +3501,12 @@
           const trackRef = useRef(null);
           const tapTimerRef = useRef(null);
           const rafRef = useRef(null);
+          const snapTimerRef = useRef(null);
           const dragRef = useRef({
             active: false,
             startX: 0,
             startScrollLeft: 0,
+            startIndex: 0,
             didDrag: false,
           });
 
@@ -3527,6 +3531,7 @@
               observer.disconnect();
               if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
               if (tapTimerRef.current !== null) clearTimeout(tapTimerRef.current);
+              if (snapTimerRef.current !== null) clearTimeout(snapTimerRef.current);
             };
           }, [measure]);
 
@@ -3620,11 +3625,13 @@
             if (e.pointerType !== 'mouse') return;
             const el = trackRef.current;
             if (!el) return;
+            if (snapTimerRef.current !== null) clearTimeout(snapTimerRef.current);
             el.style.scrollSnapType = 'none';
             dragRef.current = {
               active: true,
               startX: e.clientX,
               startScrollLeft: el.scrollLeft,
+              startIndex: activeIndex,
               didDrag: false,
             };
           };
@@ -3641,8 +3648,25 @@
 
           const onPointerUp = (e) => {
             if (e.pointerType === 'mouse') {
-              if (dragRef.current.active && trackRef.current) trackRef.current.style.scrollSnapType = 'x mandatory';
-              dragRef.current.active = false;
+              const d = dragRef.current;
+              const el = trackRef.current;
+              if (d.active && el) {
+                // decide the target card from the drag direction, then glide there with snapping
+                // switched off, and only turn snapping back on once we have arrived
+                const dx = e.clientX - d.startX;
+                const threshold = 40;
+                let target = d.startIndex;
+                if (dx <= -threshold) target = d.startIndex + 1;
+                else if (dx >= threshold) target = d.startIndex - 1;
+                target = Math.max(0, Math.min(projects.length - 1, target));
+                const left = Math.max(0, (layout.centers[target] ?? 0) - viewportWidth / 2);
+                el.scrollTo({ left, behavior: 'smooth' });
+                snapTimerRef.current = setTimeout(() => {
+                  snapTimerRef.current = null;
+                  if (trackRef.current) trackRef.current.style.scrollSnapType = 'x mandatory';
+                }, 500);
+              }
+              d.active = false;
               setTimeout(() => {
                 dragRef.current.didDrag = false;
               }, 0);
@@ -3776,6 +3800,7 @@
                   onPointerUp,
                   onPointerCancel: onPointerUp,
                   onPointerLeave: onPointerUp,
+                  onDragStart: (e) => e.preventDefault(),
                   onKeyDown: (e) => {
                     if (e.key === 'ArrowRight') scrollToIndex(activeIndex + 1);
                     if (e.key === 'ArrowLeft') scrollToIndex(activeIndex - 1);
@@ -3912,7 +3937,7 @@
                               className: `absolute inset-0 transition-opacity duration-200 flex items-center justify-center ${
                                 isTapped
                                   ? 'bg-celluloid/45 opacity-100'
-                                  : 'bg-celluloid/20 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                                  : 'play-hint bg-celluloid/20 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
                               }`,
                             },
                             h(
@@ -4409,7 +4434,7 @@
                     'div',
                     {
                       className:
-                        'absolute inset-0 bg-celluloid/30 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none',
+                        'play-hint absolute inset-0 bg-celluloid/30 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none',
                     },
                     h(
                       'span',
