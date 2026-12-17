@@ -3502,6 +3502,7 @@
           const tapTimerRef = useRef(null);
           const rafRef = useRef(null);
           const snapTimerRef = useRef(null);
+          const animRef = useRef(null);
           const dragRef = useRef({
             active: false,
             startX: 0,
@@ -3532,6 +3533,7 @@
               if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
               if (tapTimerRef.current !== null) clearTimeout(tapTimerRef.current);
               if (snapTimerRef.current !== null) clearTimeout(snapTimerRef.current);
+              if (animRef.current !== null) cancelAnimationFrame(animRef.current);
             };
           }, [measure]);
 
@@ -3626,6 +3628,7 @@
             const el = trackRef.current;
             if (!el) return;
             if (snapTimerRef.current !== null) clearTimeout(snapTimerRef.current);
+            if (animRef.current !== null) { cancelAnimationFrame(animRef.current); animRef.current = null; }
             el.style.scrollSnapType = 'none';
             dragRef.current = {
               active: true,
@@ -3660,45 +3663,31 @@
                 else if (dx >= threshold) target = d.startIndex - 1;
                 target = Math.max(0, Math.min(projects.length - 1, target));
                 const left = Math.max(0, (layout.centers[target] ?? 0) - viewportWidth / 2);
-                el.scrollTo({ left, behavior: 'smooth' });
-                // turn snapping back on only once the glide has really finished. A fixed 500ms timer
-                // could fire mid-glide, and the browser then re-snapped back to the old card.
-                // Uses the 'scrollend' event where the browser has it, plus a slower poll as a fallback
-                // (a busy main thread, e.g. while GIFs decode, must not look like "the glide stopped")
-                const startedAt = performance.now();
-                let lastLeft = el.scrollLeft;
-                let stillTicks = 0;
-                const hasScrollEnd = 'onscrollend' in window;
-                const finishSnap = () => {
-                  if (snapTimerRef.current !== null) clearTimeout(snapTimerRef.current);
-                  snapTimerRef.current = null;
-                  if (trackRef.current) {
-                    trackRef.current.removeEventListener('scrollend', onScrollEnd);
-                    trackRef.current.style.scrollSnapType = 'x mandatory';
-                  }
-                };
-                const onScrollEnd = () => {
+                // glide to the target card with our own time-based animation (not the browser's smooth
+                // scroll), with snapping off the whole time. It always lands exactly on the card, however
+                // busy the page is, and snapping is only turned back on once we are there.
+                if (animRef.current !== null) cancelAnimationFrame(animRef.current);
+                const from = el.scrollLeft;
+                const dist = left - from;
+                const duration = Math.max(320, Math.min(650, 260 + Math.abs(dist) * 0.35));
+                const t0 = performance.now();
+                const finishGlide = () => {
+                  animRef.current = null;
                   const cur = trackRef.current;
                   if (!cur) return;
-                  // a new drag has started: this glide is no longer ours to finish
-                  if (dragRef.current.active) { cur.removeEventListener('scrollend', onScrollEnd); return; }
-                  // ignore a stale scrollend left over from the drag itself
-                  if (Math.abs(cur.scrollLeft - left) <= 2) finishSnap();
+                  cur.scrollLeft = left;
+                  cur.style.scrollSnapType = 'x mandatory';
                 };
-                const waitForArrival = () => {
+                const stepGlide = (now) => {
                   const cur = trackRef.current;
-                  if (!cur) { snapTimerRef.current = null; return; }
-                  const now = cur.scrollLeft;
-                  const elapsed = performance.now() - startedAt;
-                  if (Math.abs(now - left) <= 1) { finishSnap(); return; }
-                  stillTicks = Math.abs(now - lastLeft) < 0.5 ? stillTicks + 1 : 0;
-                  lastLeft = now;
-                  const stillNeeded = hasScrollEnd ? 12 : 6;
-                  if ((elapsed > 300 && stillTicks >= stillNeeded) || elapsed > 3000) { finishSnap(); return; }
-                  snapTimerRef.current = setTimeout(waitForArrival, 50);
+                  if (!cur) { animRef.current = null; return; }
+                  const p = Math.max(0, Math.min(1, (now - t0) / duration));
+                  if (p >= 1) { finishGlide(); return; }
+                  cur.scrollLeft = from + dist * (1 - Math.pow(1 - p, 3));
+                  animRef.current = requestAnimationFrame(stepGlide);
                 };
-                if (hasScrollEnd) el.addEventListener('scrollend', onScrollEnd);
-                snapTimerRef.current = setTimeout(waitForArrival, 50);
+                if (Math.abs(dist) < 1) finishGlide();
+                else animRef.current = requestAnimationFrame(stepGlide);
               }
               d.active = false;
               setTimeout(() => {
