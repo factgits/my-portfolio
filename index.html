@@ -3525,7 +3525,11 @@
 
           const isMobile = viewportWidth < 640;
           const gap = isMobile ? 10 : 24;
-          const viewportHeight = window.innerHeight;
+          const screenRef = useRef({ w: window.innerWidth, h: window.innerHeight });
+          if (window.innerWidth !== screenRef.current.w || !window.matchMedia('(pointer: coarse)').matches) {
+            screenRef.current = { w: window.innerWidth, h: window.innerHeight };
+          }
+          const viewportHeight = screenRef.current.h;
           // big 16:9 card that still fits on screen and leaves the neighbours peeking in
           const cardW = Math.round(Math.max(240, Math.min(
             viewportWidth * (isMobile ? 0.74 : 0.56),
@@ -3919,7 +3923,7 @@
                             })`,
                           },
                           className:
-                            'w-full mt-4 sm:mt-5 px-1 text-center transition-transform duration-200',
+                            'reel-title w-full mt-4 sm:mt-5 px-1 text-center transition-transform duration-200',
                         },
                         h(
                           'h3',
@@ -5556,5 +5560,17 @@
     window.addEventListener('scroll', check, { passive: true });
   })();
 </script>
+<style>
+  /* Mobile/tablet: judul di bawah thumbnail ukurannya tetap (tidak ikut di-scale) */
+  @media (max-width: 1023.98px), (pointer: coarse) {
+    #root .reel-title { transform: none !important; transition: none !important; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    #root .reel-title h3 { text-wrap: wrap; }
+  }
+  /* HP: jarak atas judul section lebih lega */
+  @media (max-width: 639.98px) {
+    #root section[aria-label="Notable Works"],
+    #root section[aria-label="Brands worked"] { padding-top: 36px !important; }
+  }
+</style>
 </body>
 </html>
