@@ -5572,5 +5572,16 @@
     #root section[aria-label="Brands worked"] { padding-top: 36px !important; }
   }
 </style>
+<style>
+  /* Mobile/tablet: tinggi thumbnail Freelance ditulis eksplisit (Safari bisa membuat aspect-ratio di flex row jadi 0) */
+  @media (max-width: 1023.98px), (pointer: coarse) {
+    #root .gallery-plate.aspect-video { width: 290px; height: 163px; aspect-ratio: auto; align-self: center; }
+    #root .gallery-plate.aspect-\[9\/16\] { width: 205px; height: 364px; aspect-ratio: auto; align-self: center; }
+  }
+  @media (min-width: 640px) and (max-width: 1023.98px), (min-width: 640px) and (pointer: coarse) {
+    #root .gallery-plate.aspect-video { width: 355px; height: 200px; }
+    #root .gallery-plate.aspect-\[9\/16\] { width: 240px; height: 427px; }
+  }
+</style>
 </body>
 </html>
