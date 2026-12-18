@@ -24,6 +24,9 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 fill=%22%230e0e0e%22 stroke=%22%23ccff00%22 stroke-width=%224%22/%3E%3Ctext x=%2232%22 y=%2243%22 text-anchor=%22middle%22 fill=%22%23ccff00%22 font-family=%22monospace%22 font-weight=%22bold%22 font-size=%2232%22%3ES%3C/text%3E%3C/svg%3E"
     />
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -304,4 +307,78 @@ React keys must be passed directly to JSX without using spread:
   #root .hero>div.grid{justify-content:flex-end!important}
   #root .hero>div.grid>div:last-child{align-self:stretch;width:100%;flex:0 0 0!important;min-height:0!important}
   #root .hero .hero-anim-art{position:absolute!important;top:-20px!important;right:0!important;bottom:0!important;left:0!important;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;z-index:1;pointer-events:none}
-  #root .hero .hero-zine-img{width:100%!important;max-width:
+  #root .hero .hero-zine-img{width:100%!important;max-width:none!important;height:auto!important;transform:none!important}
+  #root .hero .hero-anim-art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,14,14,.98) 0,rgba(14,14,14,.92) 30%,rgba(14,14,14,.6) 50%,rgba(14,14,14,0) 72%)}
+  #root .hero .hero-anim-text{position:relative;z-index:20;padding-bottom:1.75rem!important}
+}
+</style>
+<style id="brand-tape">
+/* Brands worked: tape sits diagonally across the card's corner */
+#root section[aria-label="Brands worked"] .zine-tape{top:9px!important;translate:-50% -50%!important;z-index:20}
+#root section[aria-label="Brands worked"] .zine-tape.left-3{left:9px!important;right:auto!important;rotate:-45deg!important}
+#root section[aria-label="Brands worked"] .zine-tape.right-3{right:9px!important;left:auto!important;translate:50% -50%!important;rotate:45deg!important}
+</style>
+<script>
+/* Measure the hero image's aspect ratio (height/width) so CSS can lock its scale at the hero's bottom edge */
+(function(){var i=new Image();i.onload=function(){if(i.naturalWidth)document.documentElement.style.setProperty('--hero-ar',(i.naturalHeight/i.naturalWidth).toFixed(4))};i.src='https://assets.reelflix.my.id/Elements/HeroImage-zine2-compressed.png'})();
+</script>
+<style id="brands-mobile-grid">
+/* Phone: Brands worked cards in 2 columns instead of full-width */
+@media (max-width:639.98px){
+  #root section[aria-label="Brands worked"] .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.75rem!important}
+  #root section[aria-label="Brands worked"] .brand-plaque{min-height:104px!important;padding-left:.5rem!important;padding-right:.5rem!important}
+  #root section[aria-label="Brands worked"] .brand-plaque>div:not(.zine-tape){height:64px!important}
+}
+</style>
+<style id="cv-mobile-fix">
+/* CV page reuses the .hero class on <main>; undo the Home-hero layout rules for it */
+#root main.hero>div.grid{position:relative!important}
+@media (max-width:639.98px){
+  #root main.hero{min-height:0!important;display:block!important;overflow:visible!important;padding:5rem 1.5rem 4rem!important}
+  #root main.hero>div.grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:2rem!important;justify-content:normal!important;width:100%}
+  #root main.hero>div.grid>div,#root main.hero>div.grid>div:last-child{flex:none!important;min-height:0!important;width:auto!important;min-width:0;position:relative!important;align-self:auto!important}
+}
+</style>
+<style id="cv-freelance-tweaks">
+/* CV: remove the top tape on the photo frame; move the Education tape onto the box's top-right corner */
+#root main.hero .zine-tape.right-6{top:9px!important;right:9px!important;left:auto!important;translate:50% -50%!important;rotate:45deg!important;z-index:20}
+/* Brands worked: 5 columns on desktop (2 on phone via brands-mobile-grid) */
+@media (min-width:1024px){#root section[aria-label="Brands worked"] .grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+</style>
+<style id="cv-education-type">
+/* CV Education: type matched to the reference design */
+#root h2.edu-title{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:clamp(1.15rem,1.9vw,1.35rem);line-height:1.2;letter-spacing:0}
+#root p.edu-sub{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:400;font-size:clamp(1rem,1.4vw,1.125rem);line-height:1.35;margin-top:4px;color:#e6e6e6}
+</style>
+<style id="cv-columns">
+/* CV: full-width name header with divider; one column on phone/tablet, two columns on desktop */
+#root main.hero>div.cv-grid{grid-template-columns:minmax(0,1fr)!important}
+#root main.hero>div.cv-grid{width:100%;gap:2rem 2.5rem!important;align-content:start;justify-content:stretch!important}
+#root main.hero>div.cv-grid>div{grid-column:1/-1!important;grid-row:auto!important;min-width:0;width:auto!important;max-width:none!important;min-height:0!important;margin-left:0!important;margin-right:0!important;margin-bottom:0!important;justify-self:stretch!important;align-self:start!important;transform:none!important;translate:none!important}
+@media (min-width:640px){#root .cv-header{align-items:center!important}}
+#root .cv-header{border-bottom:2px solid #fff;padding-bottom:1.5rem}
+#root main.hero:has(>div.cv-grid){overflow-x:clip!important}
+@media (max-width:1199.98px){#root .cv-header{flex-direction:column!important;align-items:center!important}#root .cv-header h1{text-align:center}}
+@media (min-width:1200px){
+  #root main.hero>div.cv-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:2.5rem}
+  #root main.hero>div.cv-grid>.cv-header{grid-column:1/-1!important}
+  #root main.hero>div.cv-grid>.cv-left{grid-column:1!important}
+  #root main.hero>div.cv-grid>.cv-right{grid-column:2!important}
+  #root .cv-focus{rotate:none;transform:none}
+}
+</style>
+<style id="nav-layout">
+/* Header: nav (desktop) / hamburger (mobile) on the left, Contact on the right */
+#root header>div{justify-content:space-between!important}
+#root header>div>div.md\:hidden{margin-left:0!important}
+#root #mobile-menu{left:12px!important;right:auto!important}
+@media (max-width:767.98px){#root header>div{padding-left:8px}}
+/* Wide phones: full menu instead of the hamburger */
+@media (min-width:480px){
+  #root header nav[aria-label="Primary navigation"]{display:flex!important}
+  #root header>div>div.md\:hidden,#root #mobile-menu{display:none!important}
+}
+</style>
+</body>
+</html>
+
