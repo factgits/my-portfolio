@@ -779,43 +779,23 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
 }
 </style>
 <script>
-/* CV (mobile only): company / agency / school titles + CEPT box + stamp play each time they reach the middle of the screen */
+/* CV (mobile only): titles / CEPT box / stamp play their animation each time they enter the screen
+   (same behaviour scrolling up or down). Elements are only "armed" (hidden) while fully off-screen. */
 (function(){
   if(!('IntersectionObserver' in window))return;
   var root=document.getElementById('root');if(!root)return;
   var mq=window.matchMedia('(max-width:767px)');
-  function play(el){
-    if(el.classList.contains('cv-pre')){
-      el.classList.remove('cv-pre');
-      el.classList.add('cv-hit');
-    }
-  }
-  /* reveal: only once the element reaches the middle of the screen */
-  var show=new IntersectionObserver(function(es){
-    es.forEach(function(e){if(e.isIntersecting)play(e.target);});
-  },{rootMargin:'0px 0px -50% 0px',threshold:0});
-  /* safety net: elements at the very end of the page may never reach the middle,
-     so once the page is scrolled to the bottom, play whatever is visible */
-  var tick=false;
-  function atEnd(){
-    tick=false;
-    if(!mq.matches)return;
-    var de=document.documentElement;
-    if(window.innerHeight+window.scrollY<de.scrollHeight-4)return;
-    root.querySelectorAll('[data-cv].cv-pre').forEach(function(el){
-      var r=el.getBoundingClientRect();
-      if(r.bottom>0&&r.top<window.innerHeight)play(el);
-    });
-  }
-  window.addEventListener('scroll',function(){
-    if(!tick){tick=true;requestAnimationFrame(atEnd);}
-  },{passive:true});
-  /* reset: only once the title is completely off-screen, so the reset is never visible */
-  var reset=new IntersectionObserver(function(es){
+  var io=new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if(!e.isIntersecting){
-        e.target.classList.remove('cv-hit');
-        e.target.classList.add('cv-pre');
+      var el=e.target;
+      if(e.isIntersecting){
+        if(el.classList.contains('cv-pre')){
+          el.classList.remove('cv-pre');
+          el.classList.add('cv-hit');
+        }
+      }else{
+        el.classList.remove('cv-hit');
+        el.classList.add('cv-pre');
       }
     });
   },{rootMargin:'0px',threshold:0});
@@ -824,11 +804,7 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
     root.querySelectorAll('.cvx-org,.cvx-agency,.cvx-edu-id .edu-title,.cvx-lang-score,.cvx-stamp').forEach(function(el){
       if(el.getAttribute('data-cv'))return;
       el.setAttribute('data-cv','1');
-      /* already on screen above the middle when the page opens: stay visible, no intro animation */
-      var r=el.getBoundingClientRect();
-      var seen=r.bottom>0&&r.top<window.innerHeight*0.5;
-      if(!seen)el.classList.add('cv-pre');
-      show.observe(el);reset.observe(el);
+      io.observe(el);
     });
   }
   new MutationObserver(scan).observe(root,{childList:true,subtree:true});
