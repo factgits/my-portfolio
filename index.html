@@ -744,45 +744,88 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
 #root .cvx-chip.is-more{border-color:transparent;border-style:solid;background-color:transparent;background-repeat:no-repeat;background-size:100% 100%;background-origin:border-box;background-clip:border-box;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='6' ry='6' fill='none' stroke='white' stroke-opacity='.55' stroke-width='4' stroke-dasharray='8 6'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-14' dur='1.2s' repeatCount='indefinite'/%3E%3C/rect%3E%3C/svg%3E")}
 #root .cvx-paper .cvx-chip.is-more{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='6' ry='6' fill='none' stroke='%230e0e0e' stroke-opacity='1' stroke-width='4' stroke-dasharray='8 6'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-14' dur='1.2s' repeatCount='indefinite'/%3E%3C/rect%3E%3C/svg%3E")}
 @media (prefers-reduced-motion:reduce){#root .cvx-sticker,#root .cvx-res,#root .cvx-chip.is-more{background-image:none!important;border-style:dashed}#root .cvx-sticker{border-color:rgba(255,255,255,.35)}#root .cvx-res{border-color:rgba(255,255,255,.3)}#root .cvx-chip.is-more{border-color:rgba(255,255,255,.55)}#root .cvx-paper .cvx-chip.is-more{border-color:#0e0e0e}}
-#root .cvx-tl:before{width:2px;border:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='100%25'%3E%3Cline x1='1' y1='0' x2='1' y2='100%25' stroke='white' stroke-opacity='.4' stroke-width='2' stroke-dasharray='6 5'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-11' dur='.9s' repeatCount='indefinite'/%3E%3C/line%3E%3C/svg%3E");background-repeat:no-repeat;background-size:2px 100%}
+#root .cvx-tl:before{width:2px;border:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='100%25'%3E%3Cline x1='1' y1='0' x2='1' y2='100%25' stroke='white' stroke-opacity='.4' stroke-width='2' stroke-dasharray='6 5'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-11' dur='.4s' repeatCount='indefinite'/%3E%3C/line%3E%3C/svg%3E");background-repeat:no-repeat;background-size:2px 100%}
 @media (prefers-reduced-motion:reduce){#root .cvx-tl:before{width:0;background-image:none;border-left:2px dashed rgba(255,255,255,.35)}}
 </style>
 <style id="cv-mobile-titles">
 @media (max-width:767px){
-  #root .cvx-org{--cvf:#ccff00;transform-origin:0 50%}
+  #root .cvx-org{--cvf:#ccff00;will-change:transform,opacity}
   #root .cvx-paper .cvx-org{--cvf:#2e5cff}
-  #root .cvx-agency{--cvf:#fff;transform-origin:0 50%}
-  #root .cvx-org.cv-hit,#root .cvx-agency.cv-hit{animation:cvSlam .85s cubic-bezier(.2,.9,.25,1) both}
-  @keyframes cvSlam{
-    0%{opacity:.3;transform:translateX(-34px) skewX(-12deg) scale(.94);filter:blur(3px)}
-    45%{opacity:1;transform:translateX(8px) skewX(4deg) scale(1.05);filter:blur(0);color:var(--cvf)}
-    70%{transform:translateX(-3px) skewX(-1.5deg) scale(.995)}
-    100%{opacity:1;transform:none;filter:none}
+  #root .cvx-agency{--cvf:#fff;will-change:transform,opacity}
+  #root .cvx-edu-id .edu-title{--cvf:#ccff00;will-change:transform,opacity}
+  #root .cvx-lang-score{--cvf:#0e0e0e;will-change:transform,opacity}
+  #root .cvx-stamp{will-change:transform,opacity}
+}
+@media (max-width:767px) and (prefers-reduced-motion:no-preference){
+  #root .cvx-org.cv-pre,#root .cvx-agency.cv-pre,#root .cvx-edu-id .edu-title.cv-pre,#root .cvx-lang-score.cv-pre{opacity:0;transform:translate3d(-56px,0,0)}
+  #root .cvx-org.cv-hit,#root .cvx-agency.cv-hit,#root .cvx-edu-id .edu-title.cv-hit,#root .cvx-lang-score.cv-hit{animation:cvIn .95s cubic-bezier(.22,1,.36,1) backwards}
+  #root .cvx-agency.cv-hit{animation-duration:.7s}
+  /* "Excellent User" stamp: starts big, slams down like a rubber stamp */
+  #root .cvx-stamp.cv-pre{opacity:0;transform:scale(2.8)}
+  #root .cvx-stamp.cv-hit{animation:cvStamp .6s linear .3s backwards}
+  @keyframes cvStamp{
+    0%{opacity:0;transform:scale(2.8);rotate:14deg;animation-timing-function:cubic-bezier(.55,0,.9,.4)}
+    55%{opacity:1;transform:scale(.9);rotate:3deg;animation-timing-function:cubic-bezier(.2,.8,.3,1)}
+    78%{transform:scale(1.05);rotate:4.5deg;animation-timing-function:ease-in-out}
+    100%{opacity:1;transform:scale(1);rotate:4deg}
+  }
+  /* slide-in from the left with overshoot + accent colour flash. transform / opacity only: no blur, no skew */
+  @keyframes cvIn{
+    0%{opacity:0;transform:translate3d(-56px,0,0) scale(.92)}
+    50%{opacity:1;transform:translate3d(12px,0,0) scale(1.035);color:var(--cvf)}
+    75%{transform:translate3d(-4px,0,0) scale(.995);color:var(--cvf)}
+    100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
   }
 }
-@media (prefers-reduced-motion:reduce){#root .cvx-org.cv-hit,#root .cvx-agency.cv-hit{animation:none}}
 </style>
 <script>
-/* CV (mobile only): company / agency titles slam in each time they scroll into view */
+/* CV (mobile only): company / agency / school titles + CEPT box + stamp play each time they reach the middle of the screen */
 (function(){
   if(!('IntersectionObserver' in window))return;
   var root=document.getElementById('root');if(!root)return;
   var mq=window.matchMedia('(max-width:767px)');
-  var io=new IntersectionObserver(function(es){
+  function play(el){
+    if(el.classList.contains('cv-pre')){
+      el.classList.remove('cv-pre');
+      el.classList.add('cv-hit');
+    }
+  }
+  /* reveal: only once the element reaches the middle of the screen */
+  var show=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting)play(e.target);});
+  },{rootMargin:'0px 0px -50% 0px',threshold:0});
+  /* safety net: elements at the very end of the page may never reach the middle,
+     so once the page is scrolled to the bottom, play whatever is visible */
+  var tick=false;
+  function atEnd(){
+    tick=false;
+    if(!mq.matches)return;
+    var de=document.documentElement;
+    if(window.innerHeight+window.scrollY<de.scrollHeight-4)return;
+    root.querySelectorAll('[data-cv].cv-pre').forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.bottom>0&&r.top<window.innerHeight)play(el);
+    });
+  }
+  window.addEventListener('scroll',function(){
+    if(!tick){tick=true;requestAnimationFrame(atEnd);}
+  },{passive:true});
+  /* reset: only once the title is completely off-screen, so the reset is never visible */
+  var reset=new IntersectionObserver(function(es){
     es.forEach(function(e){
-      var el=e.target;
-      if(e.isIntersecting){
-        el.classList.remove('cv-hit');void el.offsetWidth;el.classList.add('cv-hit');
-      }else{
-        el.classList.remove('cv-hit');
+      if(!e.isIntersecting){
+        e.target.classList.remove('cv-hit');
+        e.target.classList.add('cv-pre');
       }
     });
-  },{rootMargin:'0px 0px -30% 0px',threshold:0});
+  },{rootMargin:'0px',threshold:0});
   function scan(){
     if(!mq.matches)return;
-    root.querySelectorAll('.cvx-org,.cvx-agency').forEach(function(el){
+    root.querySelectorAll('.cvx-org,.cvx-agency,.cvx-edu-id .edu-title,.cvx-lang-score,.cvx-stamp').forEach(function(el){
       if(el.getAttribute('data-cv'))return;
-      el.setAttribute('data-cv','1');io.observe(el);
+      el.setAttribute('data-cv','1');
+      el.classList.add('cv-pre');
+      show.observe(el);reset.observe(el);
     });
   }
   new MutationObserver(scan).observe(root,{childList:true,subtree:true});
