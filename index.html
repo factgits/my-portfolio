@@ -747,20 +747,6 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
 #root .cvx-tl:before{width:2px;border:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='100%25'%3E%3Cline x1='1' y1='0' x2='1' y2='100%25' stroke='white' stroke-opacity='.4' stroke-width='2' stroke-dasharray='6 5'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-11' dur='.4s' repeatCount='indefinite'/%3E%3C/line%3E%3C/svg%3E");background-repeat:no-repeat;background-size:2px 100%}
 @media (prefers-reduced-motion:reduce){#root .cvx-tl:before{width:0;background-image:none;border-left:2px dashed rgba(255,255,255,.35)}}
 </style>
-<style id="notable-works-bg">
-/* Notable Works background: two dot grids drifting at slightly different angles -> a slow moire that keeps shifting.
-   Monochrome, transform-only animation, behind the content (z-index:-1 inside the section's stacking context). */
-#root section[aria-label="Notable Works"]:before,#root section[aria-label="Notable Works"]:after{
-  content:"";position:absolute;z-index:-1;pointer-events:none;left:-20%;top:-30%;width:140%;height:160%;
-  background:radial-gradient(circle,rgba(255,255,255,.17) 1.4px,transparent 1.9px) 0 0/24px 24px;
-  will-change:transform;
-}
-#root section[aria-label="Notable Works"]:before{animation:nwDotsA 14s linear infinite}
-#root section[aria-label="Notable Works"]:after{transform:rotate(3deg);animation:nwDotsB 20s linear infinite}
-@keyframes nwDotsA{to{transform:translate3d(-24px,-24px,0)}}
-@keyframes nwDotsB{from{transform:rotate(3deg) translate3d(0,0,0)}to{transform:rotate(3deg) translate3d(0,24px,0)}}
-@media (prefers-reduced-motion:reduce){#root section[aria-label="Notable Works"]:before,#root section[aria-label="Notable Works"]:after{animation:none}}
-</style>
 <style id="cv-mobile-titles">
 @media all{
   #root .cvx-org{--cvf:#ccff00;will-change:transform,opacity}
