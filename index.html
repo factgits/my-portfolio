@@ -824,7 +824,10 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
     root.querySelectorAll('.cvx-org,.cvx-agency,.cvx-edu-id .edu-title,.cvx-lang-score,.cvx-stamp').forEach(function(el){
       if(el.getAttribute('data-cv'))return;
       el.setAttribute('data-cv','1');
-      el.classList.add('cv-pre');
+      /* already on screen above the middle when the page opens: stay visible, no intro animation */
+      var r=el.getBoundingClientRect();
+      var seen=r.bottom>0&&r.top<window.innerHeight*0.5;
+      if(!seen)el.classList.add('cv-pre');
       show.observe(el);reset.observe(el);
     });
   }
