@@ -983,5 +983,132 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
     scan();
 })();
 </script>
+<!-- ===================== CONTACT BOX (neo-brutalist, matches site) ===================== -->
+<style>
+.sk-ov{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,8,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
+.sk-ov.is-open{opacity:1;visibility:visible;transition:opacity .22s ease}
+.sk-card{position:relative;width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;background:#141414;color:#fff;border:2px solid #fff;border-radius:12px;box-shadow:8px 8px 0 #ccff00;padding:1.5rem 1.4rem 1.2rem;transform:translate(0,18px) rotate(-1.2deg) scale(.97);transition:transform .32s cubic-bezier(.2,1.3,.4,1)}
+.sk-ov.is-open .sk-card{transform:none}
+.sk-x{position:absolute;top:10px;right:10px;width:34px;height:34px;display:grid;place-items:center;background:#0e0e0e;color:#fff;border:2px solid #fff;border-radius:6px;cursor:pointer;font:700 16px/1 "Space Mono",monospace;transition:transform .16s,box-shadow .16s,background-color .16s,color .16s}
+.sk-x:hover{background:#ccff00;color:#0e0e0e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #2e5cff}
+@keyframes sk-blink{50%{opacity:.15}}
+.sk-h{margin:0 2.4rem 1.3rem 0;display:flex;flex-direction:column;align-items:flex-start;gap:1rem;font-weight:400}
+.sk-h1{font-family:Anton,"Archivo Black",sans-serif;font-size:clamp(2.3rem,10vw,3.1rem);line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+.sk-h1 em{font-style:normal;color:#ccff00}
+.sk-eyes{display:inline-block;animation:sk-look 2.6s ease-in-out infinite}
+@keyframes sk-look{0%,100%{transform:translateX(0)}30%{transform:translateX(-2px)}60%{transform:translateX(2px)}}
+.sk-h2{display:inline-block;padding:.4rem .75rem .35rem;background:#ccff00;color:#0e0e0e;border:2px solid #0e0e0e;box-shadow:4px 4px 0 #2e5cff;font-family:Anton,"Archivo Black",sans-serif;font-size:clamp(1.25rem,5.2vw,1.65rem);line-height:1.15;text-transform:uppercase;letter-spacing:.02em;rotate:-1.5deg}
+.sk-list{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.sk-item{display:flex;gap:.5rem;align-items:stretch}
+.sk-row{flex:1;min-width:0;display:flex;align-items:center;gap:.85rem;padding:.6rem .8rem .6rem .6rem;background:#0e0e0e;color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:4px 4px 0 rgba(255,255,255,.14);transition:transform .16s cubic-bezier(.2,.9,.3,1),box-shadow .16s,border-color .16s}
+.sk-row:hover,.sk-row:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--c,#ccff00);border-color:var(--c,#ccff00)}
+.sk-row:focus-visible,.sk-copy:focus-visible,.sk-x:focus-visible{outline:2px solid #2e5cff;outline-offset:3px}
+.sk-ic{flex:none;width:46px;height:46px;display:grid;place-items:center;border:2px solid #0e0e0e;border-radius:8px;box-shadow:3px 3px 0 #000;rotate:-5deg;color:#fff;transition:rotate .2s}
+.sk-item:nth-child(even) .sk-ic{rotate:5deg}
+.sk-row:hover .sk-ic{rotate:0deg}
+.sk-ic svg{width:26px;height:26px;display:block}
+.sk-tx{min-width:0;display:grid;gap:.2rem}
+.sk-tx b{font:700 .9rem/1.1 "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em}
+.sk-tx small{font:400 .82rem/1.3 "DM Sans",system-ui,sans-serif;color:#adadad;overflow-wrap:anywhere}
+.sk-go{margin-left:auto;flex:none;font:700 1.1rem/1 "Space Mono",monospace;color:#adadad;transition:transform .16s,color .16s}
+.sk-row:hover .sk-go{color:var(--c,#ccff00);transform:translate(2px,-2px)}
+.sk-copy{flex:none;width:58px;background:#1c1c1c;color:#fff;border:2px solid rgba(255,255,255,.85);border-radius:10px;cursor:pointer;font:700 .64rem/1.1 "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em;transition:transform .16s,box-shadow .16s,background-color .16s,color .16s}
+.sk-copy:hover{background:#ccff00;color:#0e0e0e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #2e5cff}
+.sk-copy.is-done{background:#ccff00;color:#0e0e0e}
+body.sk-lock{overflow:hidden}
+@media (max-width:420px){.sk-card{padding:1.3rem 1rem 1rem}.sk-ic{width:42px;height:42px}.sk-copy{width:50px}}
+@media (prefers-reduced-motion:reduce){.sk-ov,.sk-card,.sk-row,.sk-ic,.sk-copy,.sk-x{transition:none!important}.sk-eyes{animation:none}}
+</style>
+
+<script>
+(function(){
+  /* ===== EDIT HERE ===== */
+  var C={
+    whatsapp:'6285156544725',            /* format internasional, tanpa 0 / + */
+    whatsappShow:'0851-5654-4725',
+    email:'safirakselw@gmail.com',
+    youtube:'',                          /* isi link channel, mis. https://www.youtube.com/@namakamu ; kosong = pakai pencarian */
+    youtubeName:'Safir Aksel',
+    instagram:'safir.axl',
+    linkedin:'https://www.linkedin.com/in/safiraksel/'
+  };
+  var yt=C.youtube||'https://www.youtube.com/results?search_query='+encodeURIComponent(C.youtubeName);
+  var wa='https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent("Hi Safir! I found your portfolio and I'd like to talk about ");
+  var mail='mailto:'+C.email+'?subject='+encodeURIComponent('Hello Safir — project inquiry');
+
+  var I={
+    wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9.2 8.2c-.4.6-.4 1.6.5 3 1 1.6 2.3 2.7 3.8 3.2.8.3 1.5-.1 1.9-.8l-1.7-1-.8.6c-.9-.4-1.8-1.3-2.2-2.2l.6-.8-1-1.8z" fill="currentColor" stroke="none"/></svg>',
+    mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
+    yt:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="currentColor"/><path d="M10 9.2v5.6l5-2.8z" fill="#FF0033"/></svg>',
+    ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    li:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6.5" r="2"/><rect x="4" y="9.5" width="4" height="10"/><path d="M10 9.5h3.8v1.4c.6-1 1.8-1.7 3.3-1.7 3 0 3.9 1.9 3.9 4.6v5.7h-4v-5c0-1.2-.4-2-1.5-2s-1.5.9-1.5 2v5H10z"/></svg>'
+  };
+  var items=[
+    {n:'WhatsApp',d:C.whatsappShow,h:wa,bg:'#25D366',c:'#25D366',i:I.wa,copy:C.whatsappShow.replace(/-/g,'')},
+    {n:'E-Mail',d:C.email,h:mail,bg:'#ccff00',c:'#ccff00',i:I.mail,ink:1,copy:C.email,mail:1},
+    {n:'LinkedIn',d:'in/safiraksel',h:C.linkedin,bg:'#0A66C2',c:'#2e8bff',i:I.li},
+    {n:'YouTube',d:C.youtubeName,h:yt,bg:'#FF0033',c:'#FF0033',i:I.yt},
+    {n:'Instagram',d:'@'+C.instagram,h:'https://instagram.com/'+C.instagram,bg:'linear-gradient(45deg,#feda75,#fa7e1e 28%,#d62976 62%,#962fbf 82%,#4f5bd5)',c:'#d62976',i:I.ig}
+  ];
+
+  var li=items.map(function(x){
+    return '<li class="sk-item"><a class="sk-row" style="--c:'+x.c+'" href="'+x.h+'"'+(x.mail?'':' target="_blank" rel="noopener noreferrer"')+' aria-label="'+x.n+': '+x.d+'">'+
+      '<span class="sk-ic" style="background:'+x.bg+(x.ink?';color:#0e0e0e':'')+'">'+x.i+'</span>'+
+      '<span class="sk-tx"><b>'+x.n+'</b><small>'+x.d+'</small></span><span class="sk-go" aria-hidden="true">↗</span></a>'+
+      (x.copy?'<button type="button" class="sk-copy" data-copy="'+x.copy+'" aria-label="Copy '+x.n+'">Copy</button>':'')+'</li>';
+  }).join('');
+
+  var ov=document.createElement('div');
+  ov.className='sk-ov';ov.setAttribute('aria-hidden','true');
+  ov.innerHTML='<div class="sk-card" role="dialog" aria-modal="true" aria-labelledby="sk-t">'+
+    '<button type="button" class="sk-x" aria-label="Close contact box">✕</button>'+
+        '<h2 class="sk-h" id="sk-t"><span class="sk-h1">Looks like you’re <em>interested</em> <span class="sk-eyes" aria-hidden="true">👀</span></span><span class="sk-h2">Well, let’s connect then!</span></h2>'+
+    '<ul class="sk-list">'+li+'</ul></div>';
+  document.body.appendChild(ov);
+
+  var card=ov.querySelector('.sk-card'),last=null;
+  function focusables(){return card.querySelectorAll('a[href],button');}
+  function open(from){
+    last=from||document.activeElement;
+    ov.classList.add('is-open');ov.setAttribute('aria-hidden','false');
+    document.body.classList.add('sk-lock');
+    setTimeout(function(){var f=focusables()[1];f&&f.focus();},60);
+  }
+  function close(){
+    ov.classList.remove('is-open');ov.setAttribute('aria-hidden','true');
+    document.body.classList.remove('sk-lock');
+    if(last&&last.focus)last.focus();
+  }
+  ov.addEventListener('click',function(e){
+    if(e.target===ov||e.target.closest('.sk-x'))return close();
+    var b=e.target.closest('.sk-copy');
+    if(b){
+      var t=b.getAttribute('data-copy');
+      var done=function(){b.textContent='Done!';b.classList.add('is-done');setTimeout(function(){b.textContent='Copy';b.classList.remove('is-done');},1400);};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+      else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(_){}ta.remove();}
+    }
+  });
+  document.addEventListener('keydown',function(e){
+    if(!ov.classList.contains('is-open'))return;
+    if(e.key==='Escape')return close();
+    if(e.key==='Tab'){
+      var f=focusables(),a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+      else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+    }
+  });
+
+  /* Hook the "Contact" button(s) of the React app (capture phase) + any [data-contact] element */
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('.nav-zine-cta,[data-contact],a[href="#contact"],button');
+    if(!el||ov.contains(el))return;
+    var isContact=el.matches('.nav-zine-cta,[data-contact],a[href="#contact"]')||(el.tagName==='BUTTON'&&/^contact$/i.test((el.textContent||'').trim()));
+    if(isContact){e.preventDefault();e.stopPropagation();open(el);}
+  },true);
+})();
+</script>
+<!-- ===================== /CONTACT BOX ===================== -->
+
 </body>
 </html>
