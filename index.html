@@ -299,7 +299,7 @@ const jobs=[
  {k:"kamulyan",now:1,paper:1,org:"Kamulyan Creative (Mata Angin Agency)",role:"Motion Designer, Full-time",date:"March 2025 – present",loc:"Yogyakarta",
   items:[{t:"Motion designer and video editor for various clients, such as:",chips:["Timnas Indonesia","Dermatix","iQOO","Transpulmin","Marugame Udon","and more"]}]},
  {k:"freelance",now:1,org:"Freelance",role:"Motion Designer and Video Editor",date:"September 2022 – present",loc:"Remote",
-  items:[{ag:"Showthink Creative (formerly OnePecker Studios)",t:"Motion designer and editor for 3+ years, animating vector graphics for infographics, courses, commercials, and YouTube content for clients such as:",chips:["Bank Tabungan Negara (BTN)","Grab","Telkom Group","Sampoerna","and more"]},
+  items:[{ag:"Showthink Creative",t:"Motion designer and editor for 3+ years, animating vector graphics for infographics, courses, commercials, and YouTube content for clients such as:",chips:["Bank Tabungan Negara (BTN)","Grab","Telkom Group","Sampoerna","and more"]},
    {ag:"Ogilvy Agency",t:"Motion designer and video editor for 3 months, delivering work for 6 brands:",chips:["Supermi","SUN","Taro","Softex","Mie Telur Cap 3 Ayam","Sensodyne"]},
    {t:"Freelance editor and motion designer for diverse projects: company profiles, institutional videos, marketing videos, infographics, YouTube content, and social media motion. Key clients:",chips:["Asa Ren","Wonderful Indonesia"]}]},
  {k:"emtek",org:"PT Indonesia Entertainmen Produksi (EMTEK Group)",role:"Video Editor Intern",date:"August 2023 – December 2023",loc:"Jakarta, Indonesia",
@@ -747,8 +747,22 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
 #root .cvx-tl:before{width:2px;border:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='100%25'%3E%3Cline x1='1' y1='0' x2='1' y2='100%25' stroke='white' stroke-opacity='.4' stroke-width='2' stroke-dasharray='6 5'%3E%3Canimate attributeName='stroke-dashoffset' from='0' to='-11' dur='.4s' repeatCount='indefinite'/%3E%3C/line%3E%3C/svg%3E");background-repeat:no-repeat;background-size:2px 100%}
 @media (prefers-reduced-motion:reduce){#root .cvx-tl:before{width:0;background-image:none;border-left:2px dashed rgba(255,255,255,.35)}}
 </style>
+<style id="notable-works-bg">
+/* Notable Works background: two dot grids drifting at slightly different angles -> a slow moire that keeps shifting.
+   Monochrome, transform-only animation, behind the content (z-index:-1 inside the section's stacking context). */
+#root section[aria-label="Notable Works"]:before,#root section[aria-label="Notable Works"]:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;left:-20%;top:-30%;width:140%;height:160%;
+  background:radial-gradient(circle,rgba(255,255,255,.17) 1.4px,transparent 1.9px) 0 0/24px 24px;
+  will-change:transform;
+}
+#root section[aria-label="Notable Works"]:before{animation:nwDotsA 14s linear infinite}
+#root section[aria-label="Notable Works"]:after{transform:rotate(3deg);animation:nwDotsB 20s linear infinite}
+@keyframes nwDotsA{to{transform:translate3d(-24px,-24px,0)}}
+@keyframes nwDotsB{from{transform:rotate(3deg) translate3d(0,0,0)}to{transform:rotate(3deg) translate3d(0,24px,0)}}
+@media (prefers-reduced-motion:reduce){#root section[aria-label="Notable Works"]:before,#root section[aria-label="Notable Works"]:after{animation:none}}
+</style>
 <style id="cv-mobile-titles">
-@media (max-width:767px){
+@media all{
   #root .cvx-org{--cvf:#ccff00;will-change:transform,opacity}
   #root .cvx-paper .cvx-org{--cvf:#2e5cff}
   #root .cvx-agency{--cvf:#fff;will-change:transform,opacity}
@@ -756,10 +770,12 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
   #root .cvx-lang-score{--cvf:#0e0e0e;will-change:transform,opacity}
   #root .cvx-stamp{will-change:transform,opacity}
 }
-@media (max-width:767px) and (prefers-reduced-motion:no-preference){
+@media (prefers-reduced-motion:no-preference){
   #root .cvx-org.cv-pre,#root .cvx-agency.cv-pre,#root .cvx-edu-id .edu-title.cv-pre,#root .cvx-lang-score.cv-pre{opacity:0;transform:translate3d(-56px,0,0)}
   #root .cvx-org.cv-hit,#root .cvx-agency.cv-hit,#root .cvx-edu-id .edu-title.cv-hit,#root .cvx-lang-score.cv-hit{animation:cvIn .95s cubic-bezier(.22,1,.36,1) backwards}
   #root .cvx-agency.cv-hit{animation-duration:.7s}
+  /* elements already on screen when the CV page opens: wait for the page fade-in */
+  #root .cv-hit.cv-first{animation-delay:.35s}
   /* "Excellent User" stamp: starts big, slams down like a rubber stamp */
   #root .cvx-stamp.cv-pre{opacity:0;transform:scale(2.8)}
   #root .cvx-stamp.cv-hit{animation:cvStamp .6s linear .3s backwards}
@@ -777,14 +793,19 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
     100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
   }
 }
+/* full screen (two-column CV layout): no animation on the CEPT box and the stamp */
+@media (min-width:1200px){
+  #root .cvx-lang-score.cv-pre,#root .cvx-stamp.cv-pre{opacity:1;transform:none}
+  #root .cvx-lang-score.cv-hit,#root .cvx-stamp.cv-hit{animation:none}
+}
 </style>
 <script>
-/* CV (mobile only): titles / CEPT box / stamp play their animation each time they enter the screen
-   (same behaviour scrolling up or down). Elements are only "armed" (hidden) while fully off-screen. */
+/* CV (all screen sizes): titles / CEPT box / stamp play their animation each time they enter the screen
+   (same behaviour scrolling up or down). Elements are armed (hidden) before they enter, incl. on page open. */
 (function(){
   if(!('IntersectionObserver' in window))return;
   var root=document.getElementById('root');if(!root)return;
-  var mq=window.matchMedia('(max-width:767px)');
+  var mq={matches:true};
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){
       var el=e.target;
@@ -794,7 +815,7 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
           el.classList.add('cv-hit');
         }
       }else{
-        el.classList.remove('cv-hit');
+        el.classList.remove('cv-hit','cv-first');
         el.classList.add('cv-pre');
       }
     });
@@ -804,12 +825,15 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
     root.querySelectorAll('.cvx-org,.cvx-agency,.cvx-edu-id .edu-title,.cvx-lang-score,.cvx-stamp').forEach(function(el){
       if(el.getAttribute('data-cv'))return;
       el.setAttribute('data-cv','1');
+      /* arm every element (also those already on screen) so the animation plays when the CV page opens */
+      var r=el.getBoundingClientRect();
+      if(r.bottom>0&&r.top<window.innerHeight)el.classList.add('cv-first');
+      el.classList.add('cv-pre');
       io.observe(el);
     });
   }
   new MutationObserver(scan).observe(root,{childList:true,subtree:true});
-  if(mq.addEventListener)mq.addEventListener('change',scan);
-  scan();
+    scan();
 })();
 </script>
 </body>
