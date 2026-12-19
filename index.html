@@ -1015,7 +1015,9 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
 .sk-copy{flex:none;width:58px;background:#1c1c1c;color:#fff;border:2px solid rgba(255,255,255,.85);border-radius:10px;cursor:pointer;font:700 .64rem/1.1 "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em;transition:transform .16s,box-shadow .16s,background-color .16s,color .16s}
 .sk-copy:hover{background:#ccff00;color:#0e0e0e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #2e5cff}
 .sk-copy.is-done{background:#ccff00;color:#0e0e0e}
-body.sk-lock{overflow:hidden}
+html.sk-lock,body.sk-lock{overflow:hidden}
+.sk-ov{overscroll-behavior:contain;touch-action:none}
+.sk-card{overscroll-behavior:contain;touch-action:pan-y}
 @media (max-width:420px){.sk-card{padding:1.3rem 1rem 1rem}.sk-ic{width:42px;height:42px}.sk-copy{width:50px}}
 @media (prefers-reduced-motion:reduce){.sk-ov,.sk-card,.sk-row,.sk-ic,.sk-copy,.sk-x{transition:none!important}.sk-eyes{animation:none}}
 </style>
@@ -1060,7 +1062,7 @@ body.sk-lock{overflow:hidden}
 
   var ov=document.createElement('div');
   ov.className='sk-ov';ov.setAttribute('aria-hidden','true');
-  ov.innerHTML='<div class="sk-card" role="dialog" aria-modal="true" aria-labelledby="sk-t">'+
+  ov.innerHTML='<div class="sk-card" aria-labelledby="sk-t">'+
     '<button type="button" class="sk-x" aria-label="Close contact box">✕</button>'+
         '<h2 class="sk-h" id="sk-t"><span class="sk-h1">Looks like you’re <em>interested</em> <span class="sk-eyes" aria-hidden="true">👀</span></span><span class="sk-h2">Well, let’s connect then!</span></h2>'+
     '<ul class="sk-list">'+li+'</ul></div>';
@@ -1068,15 +1070,28 @@ body.sk-lock{overflow:hidden}
 
   var card=ov.querySelector('.sk-card'),last=null;
   function focusables(){return card.querySelectorAll('a[href],button');}
+  var padBefore='';
+  function lock(){
+    var de=document.documentElement,sw=window.innerWidth-de.clientWidth;
+    padBefore=document.body.style.paddingRight;
+    de.classList.add('sk-lock');document.body.classList.add('sk-lock');
+    if(sw>0)document.body.style.paddingRight=sw+'px';
+  }
+  function unlock(){
+    document.documentElement.classList.remove('sk-lock');document.body.classList.remove('sk-lock');
+    document.body.style.paddingRight=padBefore;
+  }
   function open(from){
     last=from||document.activeElement;
     ov.classList.add('is-open');ov.setAttribute('aria-hidden','false');
-    document.body.classList.add('sk-lock');
+    card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
+    lock();
     setTimeout(function(){var f=focusables()[1];f&&f.focus();},60);
   }
   function close(){
     ov.classList.remove('is-open');ov.setAttribute('aria-hidden','true');
-    document.body.classList.remove('sk-lock');
+    card.removeAttribute('role');card.removeAttribute('aria-modal');
+    unlock();
     if(last&&last.focus)last.focus();
   }
   ov.addEventListener('click',function(e){
@@ -1098,6 +1113,19 @@ body.sk-lock{overflow:hidden}
       else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
     }
   });
+
+  /* Block page scrolling behind the box (wheel, touch, keys); only the card itself may scroll */
+  function cardScrolls(t){return card.contains(t)&&card.scrollHeight>card.clientHeight;}
+  function stopBg(e){if(ov.classList.contains('is-open')&&!cardScrolls(e.target))e.preventDefault();}
+  document.addEventListener('wheel',stopBg,{passive:false,capture:true});
+  document.addEventListener('touchmove',stopBg,{passive:false,capture:true});
+  document.addEventListener('keydown',function(e){
+    if(!ov.classList.contains('is-open'))return;
+    var k=e.key,t=e.target,onCtl=t&&(t.tagName==='A'||t.tagName==='BUTTON');
+    if(k==='PageUp'||k==='PageDown'||k==='Home'||k==='End'||k==='ArrowUp'||k==='ArrowDown'||(k===' '&&!onCtl)){
+      if(!cardScrolls(t))e.preventDefault();
+    }
+  },true);
 
   /* Hook the "Contact" button(s) of the React app (capture phase) + any [data-contact] element */
   document.addEventListener('click',function(e){
