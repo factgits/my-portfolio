@@ -434,7 +434,7 @@ function pageFx(){
 var OTHERS_ITEMS=[
 {k:"video",t:"Project Title 01",y:"2026",c:"Personal",r:"16:9",src:"",poster:""},
 {k:"image",t:"Project Title 02",y:"2026",c:"Client",who:"Friend",r:"3:4",src:""},
-{k:"video",t:"Project Title 03",y:"2026",c:"Client",who:"One-off",r:"9:16",src:"",poster:""},
+{k:"video",t:"Mitos Kunto Bumi: Part 1",y:"2022",c:"Client",who:"One-off",r:"9:16",src:"",poster:"",tiktok:"7174706724375465243",views:"19M",org:"Balai Konservasi Borobudur",about:"One of the videos from a series I made during my internship at Balai Konservasi Borobudur: educational content designed specifically for TikTok and Instagram Reels.",thumb:"https://assets.reelflix.my.id/thumbnails/Mitos%20Kunto%20Bimo_thumbnail.jpeg",playlistUrl:"https://vt.tiktok.com/ZS9aQ3jgCvErn-0o7I2/"},
 {k:"image",t:"Project Title 04",y:"2025",c:"Personal",r:"1:1",src:""},
 {k:"video",t:"Project Title 05",y:"2025",c:"Personal",r:"1:1",src:"",poster:""},
 {k:"video",t:"Project Title 06",y:"2025",c:"Client",who:"Friend",r:"16:9",src:"",poster:""},
@@ -447,6 +447,7 @@ var OTHERS_ITEMS=[
 {k:"video",t:"Project Title 13",y:"2023",c:"Client",who:"Friend",r:"1:1",src:"",poster:""},
 {k:"image",t:"Project Title 14",y:"2023",c:"Client",who:"Friend",r:"16:9",src:""}
 ];
+function OthPlayIco(){return _.createElement("svg",{viewBox:"0 0 24 24",width:16,height:16,fill:"currentColor","aria-hidden":"true"},_.createElement("polygon",{points:"6 4 20 12 6 20"}))}
 function othPad(n){return n<10?"0"+n:""+n}
 function othAr(r){var p=String(r).split(":");return {css:p[0]+" / "+p[1],num:(+p[0])/(+p[1])}}
 function OthPlay(v){if(!v)return;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
@@ -454,7 +455,7 @@ function OthTile(p){
  var h=_.createElement,it=p.it,vr=_.useRef(null),st=_.useState(false),on=st[0],setOn=st[1],ar=othAr(it.r),isV=it.k!=="image";
  var play=function(){var v=vr.current;if(!v)return;v.preload="auto";OthPlay(v);setOn(true)};
  var stop=function(){var v=vr.current;if(!v)return;v.pause();setOn(false)};
- var media=!it.src?h("span",{className:"oth-ph"},h("b",null,it.r),h("i",null,isV?"Add video":"Add image"))
+ var media=it.tiktok?(it.thumb?h("img",{className:"oth-vid",src:it.thumb,alt:it.t,loading:"lazy",decoding:"async",referrerPolicy:"no-referrer"}):h("span",{className:"oth-ph oth-tt"},h("b",null,"TikTok"))):!it.src?h("span",{className:"oth-ph"},h("b",null,it.r),h("i",null,isV?"Add video":"Add image"))
   :isV?h("video",{ref:vr,className:"oth-vid",src:it.src+(it.poster?"":"#t=0.1"),poster:it.poster||undefined,muted:true,loop:true,playsInline:true,preload:it.poster?"none":"metadata","aria-hidden":"true",tabIndex:-1})
   :h("img",{className:"oth-vid",src:it.src,alt:it.t,loading:"lazy",decoding:"async"});
  return h("figure",{className:"oth-tile"+(on?" is-on":"")+(isV?"":" is-still"),style:{"--i":p.n}},
@@ -462,8 +463,35 @@ function OthTile(p){
     onPointerEnter:function(e){if(isV&&e.pointerType==="mouse")play()},onPointerLeave:function(e){if(isV&&e.pointerType==="mouse")stop()}},
    media,
    isV&&h("span",{className:"oth-rec","aria-hidden":"true"},"REC"),
-   h("span",{className:"oth-ov"},
-    h("span",{className:"oth-name"},it.t))));
+   it.views&&h("span",{className:"oth-ov"},
+    h("span",{className:"oth-name oth-views"},OthPlayIco(),it.views))));
+}
+function OthTT(it,onClose){
+ var h=_.createElement,hd=function(c,t){return h("h3",{className:"font-mono text-[11px] font-bold uppercase tracking-widest text-cobalt mb-1"},t)};
+ return h("div",{role:"dialog","aria-modal":"true","aria-label":it.t,className:"fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-celluloid/94 backdrop-blur-md",onClick:function(e){if(e.target===e.currentTarget)onClose()}},
+  h("div",{className:"modal-shell relative w-full max-w-6xl max-h-[92vh] bg-darkroom flex flex-col overflow-hidden"},
+   h("div",{className:"flex items-center justify-between gap-4 px-4 sm:px-6 py-3 bg-celluloid border-b-2 border-parchment/25 shrink-0"},
+    h("div",{className:"flex items-center gap-3 min-w-0"},
+     h("span",{className:"w-2.5 h-2.5 shrink-0",style:{backgroundColor:"#ccff00"}}),
+     h("span",{className:"font-mono text-xs font-bold uppercase tracking-widest text-parchment truncate"},it.org||"TikTok")),
+    h("button",{type:"button",onClick:onClose,"aria-label":"Close",className:"w-9 h-9 rounded-full border-2 border-parchment/70 bg-darkroom hover:bg-acid hover:text-celluloid hover:border-acid text-parchment flex items-center justify-center transition-colors cursor-pointer shrink-0"},"\u2715")),
+   h("div",{className:"reel-scroll grid grid-cols-1 lg:grid-cols-12 overflow-y-auto dossier-scroll flex-1"},
+    h("div",{className:"reel-stage lg:col-span-6 bg-[#0e0e0e] p-4 sm:p-6 flex flex-col justify-between"},
+     h("div",{className:"flex-1 flex items-center justify-center py-2"},
+      h("div",{className:"night relative overflow-hidden bg-[#0e0e0e] w-[220px] sm:w-[260px] aspect-[9/16]"},
+       h("iframe",{src:"https://www.tiktok.com/player/v1/"+it.tiktok+"?autoplay=1&loop=1&music_info=1&description=0&rel=0",allow:"autoplay; fullscreen; encrypted-media; picture-in-picture",allowFullScreen:true,title:it.t,className:"w-full h-full",style:{border:0,display:"block"}})))),
+    h("div",{className:"reel-info lg:col-span-6 p-5 sm:p-8 space-y-6"},
+     h("div",null,
+      h("div",{className:"flex flex-wrap items-center gap-2 font-mono text-lg font-bold tracking-wider text-acid mb-2"},h("span",null,it.y)),
+      h("h2",{className:"font-editorial text-3xl sm:text-4xl text-parchment leading-tight"},it.t)),
+     it.playlistUrl&&h("div",{className:"space-y-4 border-t-2 border-b-2 border-parchment/20 py-5 text-sm leading-relaxed"},
+      h("div",null,hd(0,"About"),
+       h("p",{className:"text-parchment/90"},it.about||("A full playlist of the content I made at "+(it.org||"this organisation")+".")),
+       h("a",{href:it.playlistUrl,target:"_blank",rel:"noopener noreferrer",className:"oth-pl-btn inline-block mt-4 px-4 py-2 text-xs font-mono font-bold uppercase tracking-wider"},"Watch full playlist \u2197"))),
+     h("div",{className:"pt-4 grid grid-cols-2 gap-3"},
+      [["Platform","TikTok & Instagram Reels"],["Format",it.r+" Vertical Video"]].map(function(c){return h("div",{key:c[0]},
+       h("div",{className:"font-mono text-[10px] font-bold uppercase tracking-widest text-ash"},c[0]),
+       h("div",{className:"text-xs sm:text-sm font-medium text-parchment mt-0.5"},c[1]))}))))));
 }
 function OthBox(p){
  var h=_.createElement,it=p.it,ar=othAr(it.r),isV=it.k!=="image",cs=_.useState(false),closing=cs[0],setClosing=cs[1];
@@ -475,6 +503,7 @@ function OthBox(p){
   return function(){window.removeEventListener("keydown",k);document.documentElement.style.overflow=ov};
  });
  var stop=function(e){e.stopPropagation()};
+ if(it.tiktok)return OthTT(it,p.onClose);
  return h("div",{className:"oth-lb"+(closing?" is-closing":""),role:"dialog","aria-modal":"true","aria-label":it.t,onClick:close},
   h("button",{type:"button",className:"oth-lb-x",onClick:close,"aria-label":"Close"},"\u2715"),
   h("div",{className:"oth-lb-stage",onClick:stop,style:{"--ar":ar.num}},
@@ -502,8 +531,7 @@ function OthersPage(){
  return h("main",{className:"flex-1 oth-main"},
   h("div",{className:"oth-wrap"},
    h("header",{className:"oth-head"},
-    h("h1",{className:"oth-title"},"Other Works"),
-    h("p",{className:"oth-sub"},"Personal projects, one-time clients and favors for friends.")),
+    h("h1",{className:"oth-title"},"Other Works")),
    h("div",{className:"cvx-tabs oth-tabs",role:"tablist","aria-label":"Others sections",onKeyDown:onKey},
     TABS.map(function(t){var on=tab===t.id;
      return h("button",{key:t.id,type:"button",role:"tab",id:"oth-tab-"+t.id,"aria-selected":on,"aria-controls":"oth-panel",tabIndex:on?0:-1,className:"cvx-tab"+(on?" is-active":""),onClick:function(){pick(t.id)}},h("span",{className:"cvx-tab-t"},t.label))})),
@@ -992,6 +1020,13 @@ var ut=`/app/applet/src/App.tsx`;v.createRoot(document.getElementById(`root`)).r
 @media (min-width:720px){#root .oth-grid{column-count:3;column-gap:18px}#root .oth-wrap{padding:0 32px}}
 @media (min-width:768px){#root .oth-main{padding-top:88px}#root .oth-bar{top:64px}}
 @media (min-width:1180px){#root .oth-grid{column-count:4;column-gap:22px}#root .oth-wrap{padding:0 48px}}
+#root .oth-tt{background:#0e0e0e}
+#root .oth-tt b{color:#fff;text-shadow:2px 2px 0 #25f4ee,-2px -2px 0 #fe2c55}
+#root .oth-pl-btn{color:#0e0e0e;background:#ccff00;border:2px solid #ccff00;border-radius:0;font-weight:700;text-decoration:none;transition:transform .16s,box-shadow .16s}
+#root .oth-pl-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px #2e5cff}
+#root .oth-views{display:inline-flex;align-items:center;gap:8px}
+#root .oth-views svg{width:1.15em;height:1.15em;flex:none}
+#root .oth-ov .oth-name.oth-views{font-size:1.15rem;line-height:1.1;gap:7px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 /* lightbox */
 #root .oth-lb{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;gap:12px;padding:56px 12px 20px;background:rgba(8,8,8,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:oth-fade .25s ease backwards}
 #root .oth-lb-stage{display:flex;flex-direction:column;align-items:flex-start;gap:12px;animation:oth-pop .45s cubic-bezier(.34,1.5,.5,1) backwards}
@@ -1059,6 +1094,17 @@ var ut=`/app/applet/src/App.tsx`;v.createRoot(document.getElementById(`root`)).r
 @keyframes oth-pop{0%{opacity:0;transform:translate3d(0,40px,0) scale(.85) rotate(-2deg)}100%{opacity:1;transform:none}}
 @keyframes oth-blink{0%{opacity:1}100%{opacity:.15}}
 @media (prefers-reduced-motion:reduce){#root .oth-tile,#root .oth-lb,#root .oth-lb-stage,#root .oth-tile.is-on .oth-rec:before{animation:none!important}#root .oth-frame{transition:none}}
+</style>
+<style id="modal-9x16-narrow">
+/* 9:16 reel popups (Notable Works + Others TikTok) on desktop: shrink the shell around the video so the text column sits close to it */
+@media (min-width:1024px){
+  #root .modal-shell:not(:has(.reel-wide)){
+    width:min(96vw,calc(max(200px,(92vh - 134px)*9/16) + 150px + clamp(500px,42vw,760px)));
+  }
+  #root .modal-shell:not(:has(.reel-wide)) .reel-scroll{
+    grid-template-columns:minmax(0,1fr) clamp(500px,42vw,760px);
+  }
+}
 </style>
 <style id="nav-layout">
 /* Header: Contact on the left everywhere; Home / CV / Freelance (or the hamburger on small phones) on the right */
