@@ -932,17 +932,12 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
 </style>
 <style id="cv-mobile-titles">
 @media all{
-  #root .cvx-org{--cvf:#ccff00;will-change:transform,opacity}
-  #root .cvx-paper .cvx-org{--cvf:#2e5cff}
-  #root .cvx-agency{--cvf:#fff;will-change:transform,opacity}
-  #root .cvx-edu-id .edu-title{--cvf:#ccff00;will-change:transform,opacity}
   #root .cvx-lang-score{--cvf:#0e0e0e;will-change:transform,opacity}
   #root .cvx-stamp{will-change:transform,opacity}
 }
 @media (prefers-reduced-motion:no-preference){
-  #root .cvx-org.cv-pre,#root .cvx-agency.cv-pre,#root .cvx-edu-id .edu-title.cv-pre,#root .cvx-lang-score.cv-pre{opacity:0;transform:translate3d(-56px,0,0)}
-  #root .cvx-org.cv-hit,#root .cvx-agency.cv-hit,#root .cvx-edu-id .edu-title.cv-hit,#root .cvx-lang-score.cv-hit{animation:cvIn .95s cubic-bezier(.22,1,.36,1) backwards}
-  #root .cvx-agency.cv-hit{animation-duration:.7s}
+  #root .cvx-lang-score.cv-pre{opacity:0;transform:translate3d(-56px,0,0)}
+  #root .cvx-lang-score.cv-hit{animation:cvIn .95s cubic-bezier(.22,1,.36,1) backwards}
   /* elements already on screen when the CV page opens: wait for the page fade-in */
   #root .cv-hit.cv-first{animation-delay:.35s}
   /* "Excellent User" stamp: starts big, slams down like a rubber stamp */
@@ -986,7 +981,7 @@ button.zine-burger-btn[aria-expanded="true"]{border-color:#ccff00;background:rgb
   },{rootMargin:'0px',threshold:0});
   function scan(){
     if(!mq.matches)return;
-    root.querySelectorAll('.cvx-org,.cvx-agency,.cvx-edu-id .edu-title,.cvx-lang-score,.cvx-stamp').forEach(function(el){
+    root.querySelectorAll('.cvx-lang-score,.cvx-stamp').forEach(function(el){
       if(el.getAttribute('data-cv'))return;
       el.setAttribute('data-cv','1');
       /* arm every element (also those already on screen) so the animation plays when the CV page opens */
