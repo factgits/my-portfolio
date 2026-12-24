@@ -1524,38 +1524,40 @@ document.addEventListener('loadedmetadata',function(e){
 }
 </style>
 <script id="nw-trackpad-swipe">
-/* Notable Works: one item per trackpad swipe, same behaviour in both directions */
+/* Notable Works: swipe to next stays native. Only swipe to previous is driven here, following the fingers 1:1. */
 (function () {
-  var last = 0, lastAbs = 0, dir = 0, sum = 0, fired = 0, target = -1;
+  var box = null, idle = 0, done = 0, from = 0, pos = 0;
+  function reset() {
+    clearTimeout(idle); clearTimeout(done);
+    if (box) box.style.scrollSnapType = '';
+    box = null;
+  }
+  function settle() {
+    var el = box;
+    var c = Array.prototype.filter.call(el.children, function (n) { return n.style.scrollSnapAlign; })
+      .map(function (n) { return Math.max(0, n.offsetLeft + n.offsetWidth / 2 - el.clientWidth / 2); });
+    if (!c.length) return reset();
+    var best = 0;
+    c.forEach(function (v, i) { if (Math.abs(v - el.scrollLeft) < Math.abs(c[best] - el.scrollLeft)) best = i; });
+    /* a short swipe still goes back one item */
+    if (from - el.scrollLeft > 20 && c[best] >= from - 2 && best > 0) best--;
+    el.scrollTo({ left: c[best], behavior: 'smooth' });
+    done = setTimeout(reset, 450);
+  }
   addEventListener('wheel', function (e) {
-    if (e.ctrlKey || e.defaultPrevented || !e.target.closest) return;
-    var box = e.target.closest('section[aria-label="Notable Works"] .no-scrollbar');
-    if (!box || window.__pagerMoving) return;
+    if (e.ctrlKey || e.defaultPrevented || window.__pagerMoving || !e.target.closest) return;
+    var el = e.target.closest('section[aria-label="Notable Works"] .no-scrollbar');
+    if (!el) return;
     var k = e.deltaMode === 1 ? 33 : 1, x = e.deltaX * k;
-    if (e.shiftKey && !x) x = e.deltaY * k;
-    var abs = Math.abs(x);
-    if (!abs || (!e.shiftKey && abs <= Math.abs(e.deltaY * k))) return; /* vertical: leave to page scroll */
+    if (!x || Math.abs(x) <= Math.abs(e.deltaY * k)) return;
+    if (x > 0) { reset(); return; }
+    if (!e.cancelable) return;
     e.preventDefault();
-    var now = performance.now(), d = x > 0 ? 1 : -1;
-    /* new swipe: after a pause, on reversing, or a fresh push during momentum */
-    if (now - last > 180 || d !== dir || (fired && now - fired > 350 && abs > lastAbs * 2 + 8)) { sum = 0; fired = 0; }
-    if (now - fired > 900) target = -1;
-    last = now; lastAbs = abs; dir = d;
-    if (fired) return;
-    sum += abs;
-    if (sum < 30) return;
-    var centers = Array.prototype.filter.call(box.children, function (c) { return c.style.scrollSnapAlign; })
-      .map(function (c) { return c.offsetLeft + c.offsetWidth / 2; });
-    if (!centers.length) return;
-    var i = target;
-    if (i < 0) {
-      var mid = box.scrollLeft + box.clientWidth / 2;
-      i = 0;
-      centers.forEach(function (c, n) { if (Math.abs(c - mid) < Math.abs(centers[i] - mid)) i = n; });
-    }
-    target = Math.max(0, Math.min(centers.length - 1, i + d));
-    fired = now;
-    box.scrollTo({ left: Math.max(0, centers[target] - box.clientWidth / 2), behavior: 'smooth' });
+    clearTimeout(idle); clearTimeout(done);
+    if (box !== el) { reset(); box = el; from = pos = el.scrollLeft; el.style.scrollSnapType = 'none'; }
+    pos = Math.max(0, el.scrollLeft + x);
+    el.scrollTo({ left: pos, behavior: 'instant' });
+    idle = setTimeout(settle, 90);
   }, { passive: false });
 })();
 </script>
