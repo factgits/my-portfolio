@@ -1523,13 +1523,5 @@ document.addEventListener('loadedmetadata',function(e){
 #root section[aria-label="Notable Works"] [role="button"]>.night::after{opacity:.85;scale:1;width:40px;height:40px}
 }
 </style>
-<style id="nw-trackpad-snap">
-/* Full screen: settle on the nearest Notable Works thumbnail after a trackpad swipe */
-@media (min-width:1440px) and (hover:hover) and (pointer:fine){
-  #root section[aria-label="Notable Works"] .no-scrollbar{scroll-snap-type:x mandatory}
-  /* let one long swipe travel past several thumbnails */
-  #root section[aria-label="Notable Works"] .no-scrollbar>[aria-hidden]{scroll-snap-stop:normal!important}
-}
-</style>
 </body>
 </html>
