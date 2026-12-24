@@ -1523,5 +1523,41 @@ document.addEventListener('loadedmetadata',function(e){
 #root section[aria-label="Notable Works"] [role="button"]>.night::after{opacity:.85;scale:1;width:40px;height:40px}
 }
 </style>
+<script id="nw-trackpad-swipe">
+/* Notable Works: one item per trackpad swipe, same behaviour in both directions */
+(function () {
+  var last = 0, lastAbs = 0, dir = 0, sum = 0, fired = 0, target = -1;
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.defaultPrevented || !e.target.closest) return;
+    var box = e.target.closest('section[aria-label="Notable Works"] .no-scrollbar');
+    if (!box || window.__pagerMoving) return;
+    var k = e.deltaMode === 1 ? 33 : 1, x = e.deltaX * k;
+    if (e.shiftKey && !x) x = e.deltaY * k;
+    var abs = Math.abs(x);
+    if (!abs || (!e.shiftKey && abs <= Math.abs(e.deltaY * k))) return; /* vertical: leave to page scroll */
+    e.preventDefault();
+    var now = performance.now(), d = x > 0 ? 1 : -1;
+    /* new swipe: after a pause, on reversing, or a fresh push during momentum */
+    if (now - last > 180 || d !== dir || (fired && now - fired > 350 && abs > lastAbs * 2 + 8)) { sum = 0; fired = 0; }
+    if (now - fired > 900) target = -1;
+    last = now; lastAbs = abs; dir = d;
+    if (fired) return;
+    sum += abs;
+    if (sum < 30) return;
+    var centers = Array.prototype.filter.call(box.children, function (c) { return c.style.scrollSnapAlign; })
+      .map(function (c) { return c.offsetLeft + c.offsetWidth / 2; });
+    if (!centers.length) return;
+    var i = target;
+    if (i < 0) {
+      var mid = box.scrollLeft + box.clientWidth / 2;
+      i = 0;
+      centers.forEach(function (c, n) { if (Math.abs(c - mid) < Math.abs(centers[i] - mid)) i = n; });
+    }
+    target = Math.max(0, Math.min(centers.length - 1, i + d));
+    fired = now;
+    box.scrollTo({ left: Math.max(0, centers[target] - box.clientWidth / 2), behavior: 'smooth' });
+  }, { passive: false });
+})();
+</script>
 </body>
 </html>
